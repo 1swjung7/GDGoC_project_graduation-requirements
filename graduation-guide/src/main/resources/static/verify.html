@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>졸업요건 안내 API 검증용 페이지</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --border: #dfe3e8;
+    --text: #1f2430;
+    --muted: #6b7280;
+    --primary: #3b5bdb;
+    --primary-dark: #2c45a8;
+    --ok: #2f9e44;
+    --bad: #e03131;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  .sub { color: var(--muted); margin-bottom: 20px; }
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    max-width: 1100px;
+  }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    font-size: 15px;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+  select, input[type=number], textarea {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    background: #fff;
+    color: var(--text);
+  }
+  textarea { resize: vertical; min-height: 60px; }
+  button {
+    margin-top: 12px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  button:hover { background: var(--primary-dark); }
+  button:disabled { background: #a9b2c3; cursor: not-allowed; }
+  button.secondary { background: #e9ecef; color: var(--text); }
+  button.secondary:hover { background: #dde1e6; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .field-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--border);
+    gap: 10px;
+  }
+  .field-row:last-child { border-bottom: none; }
+  .field-label { flex: 1; }
+  .field-required { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .field-row input { width: 90px; }
+  .ref-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  .met-true { color: var(--ok); font-weight: 600; }
+  .met-false { color: var(--bad); font-weight: 600; }
+  .overall-banner {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  .overall-true { background: #ebfbee; color: var(--ok); }
+  .overall-false { background: #fff5f5; color: var(--bad); }
+  .notice { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .error-box {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #fff5f5;
+    color: var(--bad);
+    font-size: 13px;
+    white-space: pre-wrap;
+  }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  details { margin-top: 10px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+  pre {
+    background: #f1f3f5;
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 12px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .empty { color: var(--muted); font-size: 13px; padding: 8px 0; }
+</style>
+</head>
+<body>
+
+<h1>졸업요건 안내 API 검증용 페이지</h1>
+<div class="sub">백엔드가 같은 오리진(이 페이지와 같은 포트)에서 떠 있어야 합니다. CORS 설정과 무관하게 동작합니다.</div>
+
+<div class="layout">
+
+  <!-- 왼쪽: 조건 선택 + 요건 조회 -->
+  <div>
+    <div class="card">
+      <h2>1. 요건 조회</h2>
+      <label for="year">입학년도</label>
+      <select id="year"></select>
+
+      <label for="college">단과대</label>
+      <select id="college"><option value="">연도를 먼저 선택하세요</option></select>
+
+      <label for="department">학과 (없으면 "해당 없음")</label>
+      <select id="department"><option value="">해당 없음</option></select>
+
+      <label for="track">이수 유형 (선택)</label>
+      <select id="track"><option value="NONE">선택 안 함</option></select>
+
+      <button id="btnLoadRequirements">요건 조회</button>
+      <div id="reqError"></div>
+    </div>
+
+    <div class="card">
+      <h2>조회된 요건</h2>
+      <div id="reqSummary" class="empty">아직 조회하지 않았습니다.</div>
+      <div id="refItems"></div>
+      <details id="reqRawDetails" style="display:none;">
+        <summary>원본 JSON 보기</summary>
+        <pre id="reqRaw"></pre>
+      </details>
+    </div>
+  </div>
+
+  <!-- 오른쪽: 이수 학점 입력 + 판정 -->
+  <div>
+    <div class="card">
+      <h2>2. 이수 학점 입력 후 판정</h2>
+      <div id="inputFields" class="empty">먼저 요건을 조회하세요.</div>
+
+      <label for="totalCredits">총 이수 학점</label>
+      <input type="number" id="totalCredits" min="0" value="0">
+
+      <button id="btnCheck" disabled>판정하기</button>
+      <div id="checkError"></div>
+    </div>
+
+    <div class="card">
+      <h2>판정 결과</h2>
+      <div id="checkResult" class="empty">아직 판정하지 않았습니다.</div>
+      <details id="checkRawDetails" style="display:none;">
+        <summary>원본 JSON 보기</summary>
+        <pre id="checkRaw"></pre>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>3. AI 챗봇 스텁 테스트</h2>
+      <label for="chatQuestion">질문</label>
+      <textarea id="chatQuestion" placeholder="예) 전공 심화를 못 채우면 졸업이 안 되나요?"></textarea>
+      <button id="btnChat" class="secondary">질문하기</button>
+      <div id="chatResult"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API = {
+  years: () => `/api/years`,
+  colleges: (year) => `/api/colleges?year=${encodeURIComponent(year)}`,
+  departments: (year, college) => `/api/departments?year=${encodeURIComponent(year)}&college=${encodeURIComponent(college)}`,
+  tracks: (year, college, department) =>
+    `/api/tracks?year=${encodeURIComponent(year)}&college=${encodeURIComponent(college)}&department=${encodeURIComponent(department || "")}`,
+  requirements: (year, college, department) =>
+    `/api/requirements?year=${encodeURIComponent(year)}&college=${encodeURIComponent(college)}&department=${encodeURIComponent(department || "")}`,
+  check: `/api/graduation/check`,
+  chat: `/api/chat`,
+};
+
+const yearSelect = document.getElementById("year");
+const collegeSelect = document.getElementById("college");
+const departmentSelect = document.getElementById("department");
+const trackSelect = document.getElementById("track");
+const btnLoadRequirements = document.getElementById("btnLoadRequirements");
+const reqError = document.getElementById("reqError");
+const reqSummary = document.getElementById("reqSummary");
+const refItems = document.getElementById("refItems");
+const reqRawDetails = document.getElementById("reqRawDetails");
+const reqRaw = document.getElementById("reqRaw");
+
+const inputFieldsDiv = document.getElementById("inputFields");
+const totalCreditsInput = document.getElementById("totalCredits");
+const btnCheck = document.getElementById("btnCheck");
+const checkError = document.getElementById("checkError");
+const checkResult = document.getElementById("checkResult");
+const checkRawDetails = document.getElementById("checkRawDetails");
+const checkRaw = document.getElementById("checkRaw");
+
+const chatQuestion = document.getElementById("chatQuestion");
+const btnChat = document.getElementById("btnChat");
+const chatResult = document.getElementById("chatResult");
+
+let currentRequirements = null;
+let currentTracks = [];
+
+async function initYearOptions() {
+  const { data: years } = await callApi(API.years());
+  years.forEach((y) => {
+    const opt = document.createElement("option");
+    opt.value = y;
+    opt.textContent = y + "학년도 입학";
+    yearSelect.appendChild(opt);
+  });
+}
+
+async function callApi(url, options) {
+  const res = await fetch(url, options);
+  const body = await res.json();
+  if (!body.success) {
+    const err = body.error || { code: "UNKNOWN", message: "알 수 없는 오류" };
+    const e = new Error(`[${err.code}] ${err.message}`);
+    e.apiError = err;
+    e.raw = body;
+    throw e;
+  }
+  return { data: body.data, raw: body };
+}
+
+function showError(container, err) {
+  container.innerHTML = `<div class="error-box">${escapeHtml(err.message)}</div>`;
+}
+
+function clearError(container) {
+  container.innerHTML = "";
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+async function onYearChanged() {
+  collegeSelect.innerHTML = `<option value="">불러오는 중...</option>`;
+  departmentSelect.innerHTML = `<option value="">해당 없음</option>`;
+  try {
+    const { data: colleges } = await callApi(API.colleges(yearSelect.value));
+    collegeSelect.innerHTML = "";
+    colleges.forEach((c) => {
+      const opt = document.createElement("option");
+      opt.value = c.name;
+      opt.textContent = c.name + (c.hasDepartments ? " (학과 있음)" : "");
+      collegeSelect.appendChild(opt);
+    });
+    if (colleges.length > 0) {
+      await onCollegeChanged();
+    }
+  } catch (err) {
+    collegeSelect.innerHTML = `<option value="">조회 실패</option>`;
+    showError(reqError, err);
+  }
+}
+
+async function onCollegeChanged() {
+  departmentSelect.innerHTML = `<option value="">불러오는 중...</option>`;
+  try {
+    const { data: departments } = await callApi(API.departments(yearSelect.value, collegeSelect.value));
+    departmentSelect.innerHTML = `<option value="">해당 없음</option>`;
+    departments.forEach((d) => {
+      const opt = document.createElement("option");
+      opt.value = d;
+      opt.textContent = d;
+      departmentSelect.appendChild(opt);
+    });
+  } catch (err) {
+    departmentSelect.innerHTML = `<option value="">해당 없음</option>`;
+    showError(reqError, err);
+  }
+  await onDepartmentChanged();
+}
+
+async function onDepartmentChanged() {
+  trackSelect.innerHTML = `<option value="">불러오는 중...</option>`;
+  try {
+    const { data: tracks } = await callApi(
+      API.tracks(yearSelect.value, collegeSelect.value, departmentSelect.value)
+    );
+    currentTracks = tracks;
+    trackSelect.innerHTML = `<option value="NONE">선택 안 함</option>`;
+    tracks.forEach((t) => {
+      const opt = document.createElement("option");
+      opt.value = t.track;
+      opt.textContent = t.label;
+      trackSelect.appendChild(opt);
+    });
+  } catch (err) {
+    currentTracks = [];
+    trackSelect.innerHTML = `<option value="NONE">선택 안 함</option>`;
+    showError(reqError, err);
+  }
+}
+
+function selectedTrackItems() {
+  const t = currentTracks.find((t) => t.track === trackSelect.value);
+  return t ? t.items : [];
+}
+
+async function onLoadRequirements() {
+  clearError(reqError);
+  try {
+    const { data, raw } = await callApi(
+      API.requirements(yearSelect.value, collegeSelect.value, departmentSelect.value)
+    );
+    currentRequirements = data;
+    renderRequirements(data);
+    renderInputFields(data.inputFields, selectedTrackItems());
+    reqRaw.textContent = JSON.stringify(raw, null, 2);
+    reqRawDetails.style.display = "block";
+    btnCheck.disabled = false;
+  } catch (err) {
+    currentRequirements = null;
+    reqSummary.innerHTML = `<div class="empty">조회된 요건이 없습니다.</div>`;
+    refItems.innerHTML = "";
+    inputFieldsDiv.innerHTML = `<div class="empty">먼저 요건을 조회하세요.</div>`;
+    btnCheck.disabled = true;
+    showError(reqError, err);
+  }
+}
+
+function renderRequirements(data) {
+  const source = data.source
+    ? `${escapeHtml(data.source.title)}${data.source.page ? " / p." + data.source.page : ""}`
+    : "근거 문서 정보 없음";
+
+  reqSummary.innerHTML = `
+    <div><b>${escapeHtml(data.college)}</b> ${data.department ? "· " + escapeHtml(data.department) : "(단과대 공통)"} · ${data.year}학년도</div>
+    <div class="hint">총 졸업 이수학점: <b>${data.totalCredits}</b></div>
+    ${data.notes ? `<div class="hint">비고: ${escapeHtml(data.notes)}</div>` : ""}
+    <div class="hint">근거: ${source}</div>
+  `;
+
+  if (data.referenceItems && data.referenceItems.length > 0) {
+    refItems.innerHTML =
+      `<label>참고용 항목 (판정 제외)</label>` +
+      data.referenceItems
+        .map((r) => `<div class="ref-item"><span>${escapeHtml(r.label)} (${r.code})</span><span>${r.credits}학점</span></div>`)
+        .join("");
+  } else {
+    refItems.innerHTML = "";
+  }
+}
+
+function fieldRowHtml(f) {
+  return `
+    <div class="field-row">
+      <span class="field-label">${escapeHtml(f.label)} <span class="field-required">(${f.code}, 기준 ${f.required}학점)</span></span>
+      <input type="number" min="0" value="0" data-code="${f.code}" class="completed-input">
+    </div>`;
+}
+
+function renderInputFields(baseFields, trackItems) {
+  if ((!baseFields || baseFields.length === 0) && (!trackItems || trackItems.length === 0)) {
+    inputFieldsDiv.innerHTML = `<div class="empty">입력할 판정 항목이 없습니다.</div>`;
+    return;
+  }
+  let html = (baseFields || []).map(fieldRowHtml).join("");
+  if (trackItems && trackItems.length > 0) {
+    html += `<label>이수 유형 항목</label>` + trackItems.map(fieldRowHtml).join("");
+  }
+  inputFieldsDiv.innerHTML = html;
+}
+
+async function onCheck() {
+  clearError(checkError);
+  if (!currentRequirements) {
+    showError(checkError, new Error("먼저 요건을 조회하세요."));
+    return;
+  }
+  const completed = {};
+  document.querySelectorAll(".completed-input").forEach((input) => {
+    const v = Number(input.value);
+    if (!Number.isNaN(v)) {
+      completed[input.dataset.code] = v;
+    }
+  });
+
+  const payload = {
+    year: Number(yearSelect.value),
+    college: collegeSelect.value,
+    department: departmentSelect.value || "",
+    track: trackSelect.value || "NONE",
+    completed,
+    totalCredits: Number(totalCreditsInput.value),
+  };
+
+  try {
+    const { data, raw } = await callApi(API.check, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    renderCheckResult(data);
+    checkRaw.textContent = JSON.stringify(raw, null, 2);
+    checkRawDetails.style.display = "block";
+  } catch (err) {
+    checkResult.innerHTML = `<div class="empty">판정 결과가 없습니다.</div>`;
+    showError(checkError, err);
+  }
+}
+
+function renderCheckResult(data) {
+  const rows = data.results
+    .map(
+      (r) => `
+      <tr>
+        <td>${escapeHtml(r.label)} <span class="field-required">(${r.code})</span></td>
+        <td>${r.required}</td>
+        <td>${r.completed}</td>
+        <td>${r.shortage}</td>
+        <td class="${r.met ? "met-true" : "met-false"}">${r.met ? "충족" : "미충족"}</td>
+      </tr>`
+    )
+    .join("");
+
+  checkResult.innerHTML = `
+    <table>
+      <thead>
+        <tr><th>항목</th><th>기준</th><th>이수</th><th>부족</th><th>상태</th></tr>
+      </thead>
+      <tbody>
+        ${rows}
+        <tr>
+          <td><b>총 학점</b></td>
+          <td>${data.total.required}</td>
+          <td>${data.total.completed}</td>
+          <td>${data.total.shortage}</td>
+          <td class="${data.total.met ? "met-true" : "met-false"}">${data.total.met ? "충족" : "미충족"}</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="overall-banner ${data.overallMet ? "overall-true" : "overall-false"}">
+      ${data.overallMet ? "✓ 전체 졸업요건 충족" : "✗ 전체 졸업요건 미충족"}
+    </div>
+    <div class="hint">반영된 이수 유형: ${data.track ? escapeHtml(data.track) : "선택 안 함"}</div>
+    <div class="notice">${escapeHtml(data.notice)}</div>
+  `;
+}
+
+async function onChat() {
+  chatResult.innerHTML = "";
+  const payload = {
+    question: chatQuestion.value,
+    year: yearSelect.value ? Number(yearSelect.value) : null,
+    college: collegeSelect.value || null,
+    department: departmentSelect.value || null,
+  };
+  try {
+    const { data } = await callApi(API.chat, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    chatResult.innerHTML = `<div class="hint" style="margin-top:8px;">${escapeHtml(data.answer)}</div>`;
+  } catch (err) {
+    showError(chatResult, err);
+  }
+}
+
+yearSelect.addEventListener("change", onYearChanged);
+collegeSelect.addEventListener("change", onCollegeChanged);
+departmentSelect.addEventListener("change", onDepartmentChanged);
+trackSelect.addEventListener("change", () => {
+  if (currentRequirements) {
+    renderInputFields(currentRequirements.inputFields, selectedTrackItems());
+  }
+});
+btnLoadRequirements.addEventListener("click", onLoadRequirements);
+btnCheck.addEventListener("click", onCheck);
+btnChat.addEventListener("click", onChat);
+
+initYearOptions().then(onYearChanged);
+</script>
+
+</body>
+</html>
