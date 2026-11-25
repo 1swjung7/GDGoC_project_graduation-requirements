@@ -1,179 +1,174 @@
-import React, { useState, useEffect } from 'react';
-import { graduationApi } from '../api/graduationApi';
+import React, { useState } from 'react';
 
 export default function RequirementTable({
   requirementsData,
-  trackItems,
+  trackItems = [],
   condition,
   onCheckSuccess,
   onError,
 }) {
-  const [completedCredits, setCompletedCredits] = useState({});
-  const [totalCredits, setTotalCredits] = useState(0);
-  const [isChecking, setIsChecking] = useState(false);
+  const [completed, setCompleted] = useState({});
+  const [totalCredits, setTotalCredits] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (!requirementsData) {
-      setCompletedCredits({});
-      setTotalCredits(0);
+  if (!requirementsData) return null;
+
+  const allInputFields = [
+    ...(requirementsData.inputFields || []),
+    ...trackItems,
+  ];
+
+  const handleCreditChange = (code, val) => {
+    if (val === '') {
+      setCompleted((prev) => ({ ...prev, [code]: '' }));
       return;
     }
-
-    const initialMap = {};
-    (requirementsData.inputFields || []).forEach((f) => {
-      initialMap[f.code] = 0;
-    });
-    (trackItems || []).forEach((t) => {
-      initialMap[t.code] = 0;
-    });
-
-    setCompletedCredits(initialMap);
-    setTotalCredits(0);
-  }, [requirementsData, trackItems]);
-
-  if (!requirementsData) {
-    return (
-      <div className="card">
-        <h2 className="card-title">
-          <span>📝</span> 2. 요건 확인 및 학점 입력
-        </h2>
-        <div className="empty-state">
-          학적 조건을 먼저 선택한 후 [요건 조회하기]를 눌러주세요.
-        </div>
-      </div>
-    );
-  }
-
-  const handleInputChange = (code, value) => {
-    const num = Number(value);
-    setCompletedCredits((prev) => ({
-      ...prev,
-      [code]: Number.isNaN(num) ? 0 : Math.max(0, num),
-    }));
-  };
-
-  const handleCheck = async () => {
-    if (!condition) return;
-
-    setIsChecking(true);
-    onError?.('');
-
-    const payload = {
-      year: condition.year,
-      college: condition.college,
-      department: condition.department || '',
-      track: condition.track || 'NONE',
-      completed: completedCredits,
-      totalCredits: Number(totalCredits),
-    };
-
-    try {
-      const result = await graduationApi.checkGraduation(payload);
-      onCheckSuccess?.(result);
-    } catch (err) {
-      onError?.(err.message || '졸업요건 판정에 실패했습니다.');
-    } finally {
-      setIsChecking(false);
+    const num = Number(val);
+    if (!isNaN(num) && num >= 0) {
+      setCompleted((prev) => ({ ...prev, [code]: num }));
     }
   };
 
-  const baseFields = requirementsData.inputFields || [];
-  const referenceItems = requirementsData.referenceItems || [];
+  const handleTotalChange = (val) => {
+    if (val === '') {
+      setTotalCredits('');
+      return;
+    }
+    const num = Number(val);
+    if (!isNaN(num) && num >= 0) {
+      setTotalCredits(num);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      const sanitizedCompleted = {};
+      allInputFields.forEach((f) => {
+        const val = completed[f.code];
+        sanitizedCompleted[f.code] = val === '' || val === undefined ? 0 : Number(val);
+      });
+
+      const payload = {
+        year: Number(condition?.year || requirementsData.year),
+        college: condition?.college || requirementsData.college,
+        department: condition?.department || requirementsData.department,
+        track: condition?.track || 'NONE',
+        completed: sanitizedCompleted,
+        totalCredits: totalCredits === '' ? 0 : Number(totalCredits),
+      };
+
+      // graduationApi 호출
+      const { graduationApi } = await import('../api/graduationApi');
+      const result = await graduationApi.checkGraduation(payload);
+      onCheckSuccess(result);
+    } catch (err) {
+      if (onError) onError(err.message || '판정 요청 중 오류가 발생했습니다.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <div className="card">
-      <h2 className="card-title">
-        <span>📝</span> 2. 요건 확인 및 학점 입력
-      </h2>
-
-      {/* 기본 요건 항목 */}
-      <div className="form-group">
-        <span className="form-label">기본 이수 영역</span>
-        {baseFields.map((field) => (
-          <div key={field.code} className="credit-input-row">
-            <div className="credit-meta">
-              <span className="credit-name">{field.label}</span>
-              <span className="credit-guide"> (기준: {field.required}학점)</span>
-            </div>
-            <input
-              type="number"
-              min="0"
-              className="input-control credit-field"
-              value={completedCredits[field.code] ?? 0}
-              onChange={(e) => handleInputChange(field.code, e.target.value)}
-            />
-          </div>
-        ))}
+    <div className="card" style={{ marginTop: '20px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+        <h2 style={{ fontSize: '18px', fontWeight: 'bold' }}>
+          2. 취득 학점 입력
+        </h2>
+        <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+          {condition?.department || requirementsData.department} (총 {requirementsData.totalCredits}학점 기준)
+        </span>
       </div>
 
-      {/* 이수 유형 추가 항목 */}
-      {trackItems && trackItems.length > 0 && (
-        <div className="form-group" style={{ marginTop: '16px' }}>
-          <span className="form-label">선택 유형 영역</span>
-          {trackItems.map((track) => (
-            <div key={track.code} className="credit-input-row">
-              <div className="credit-meta">
-                <span className="credit-name">{track.label}</span>
-                <span className="credit-guide"> (기준: {track.required}학점)</span>
-              </div>
-              <input
-                type="number"
-                min="0"
-                className="input-control credit-field"
-                value={completedCredits[track.code] ?? 0}
-                onChange={(e) => handleInputChange(track.code, e.target.value)}
-              />
-            </div>
-          ))}
-        </div>
-      )}
+      <form onSubmit={handleSubmit}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '20px' }}>
+          <thead>
+            <tr style={{ borderBottom: '2px solid var(--border)', textAlign: 'left', fontSize: '13px', color: 'var(--text-muted)' }}>
+              <th style={{ padding: '8px' }}>구분 항목</th>
+              <th style={{ padding: '8px', textAlign: 'center' }}>기준 학점</th>
+              <th style={{ padding: '8px', textAlign: 'right' }}>취득 학점 입력</th>
+            </tr>
+          </thead>
+          <tbody>
+            {allInputFields.map((field) => (
+              <tr key={field.code} style={{ borderBottom: '1px solid var(--border)' }}>
+                <td style={{ padding: '10px 8px', fontSize: '14px', fontWeight: '500' }}>
+                  {field.label}
+                </td>
+                <td style={{ padding: '10px 8px', textAlign: 'center', fontSize: '14px', color: 'var(--text-muted)' }}>
+                  {field.required}학점
+                </td>
+                <td style={{ padding: '10px 8px', textAlign: 'right' }}>
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="0"
+                    value={completed[field.code] ?? ''}
+                    onChange={(e) => handleCreditChange(field.code, e.target.value)}
+                    onFocus={(e) => e.target.select()}
+                    style={{
+                      width: '80px',
+                      padding: '8px',
+                      textAlign: 'right',
+                      borderRadius: '6px',
+                      border: '1px solid var(--border)',
+                      fontSize: '14px',
+                    }}
+                  />
+                </td>
+              </tr>
+            ))}
 
-      {/* 총 취득 학점 */}
-      <div className="form-group" style={{ marginTop: '16px' }}>
-        <div className="credit-input-row" style={{ borderBottom: 'none' }}>
-          <div className="credit-meta">
-            <span className="credit-name" style={{ fontSize: '15px' }}>
-              총 이수 학점
-            </span>
-            <span className="credit-guide">
-              {' '}
-              (기준: {requirementsData.totalCredits}학점)
-            </span>
+            {/* 총 취득 학점 입력행 */}
+            <tr style={{ background: '#FAF5FF', borderTop: '2px solid var(--primary-light)' }}>
+              <td style={{ padding: '12px 8px', fontSize: '14px', fontWeight: 'bold', color: 'var(--primary)' }}>
+                총 취득 학점
+              </td>
+              <td style={{ padding: '12px 8px', textAlign: 'center', fontSize: '14px', fontWeight: 'bold', color: 'var(--primary)' }}>
+                {requirementsData.totalCredits}학점
+              </td>
+              <td style={{ padding: '12px 8px', textAlign: 'right' }}>
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="0"
+                  value={totalCredits}
+                  onChange={(e) => handleTotalChange(e.target.value)}
+                  onFocus={(e) => e.target.select()}
+                  style={{
+                    width: '80px',
+                    padding: '8px',
+                    textAlign: 'right',
+                    borderRadius: '6px',
+                    border: '2px solid var(--primary)',
+                    fontSize: '14px',
+                    fontWeight: 'bold',
+                  }}
+                />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        {/* 참고용 항목 */}
+        {requirementsData.referenceItems?.length > 0 && (
+          <div style={{ marginBottom: '20px', padding: '12px', background: '#F8F9FA', borderRadius: '8px', fontSize: '12px', color: 'var(--text-muted)' }}>
+            <strong>📌 참고 항목:</strong>{' '}
+            {requirementsData.referenceItems.map((ref) => `${ref.label} (${ref.credits}학점)`).join(' · ')}
           </div>
-          <input
-            type="number"
-            min="0"
-            className="input-control credit-field"
-            value={totalCredits}
-            onChange={(e) => setTotalCredits(Math.max(0, Number(e.target.value)))}
-          />
-        </div>
-      </div>
+        )}
 
-      {/* 참고용 항목 (판정 제외) */}
-      {referenceItems.length > 0 && (
-        <div style={{ marginTop: '14px', fontSize: '12px', color: 'var(--text-muted)' }}>
-          * 참고 항목: {referenceItems.map((r) => `${r.label} ${r.credits}학점`).join(', ')}
-        </div>
-      )}
-
-      {/* 근거 문서 정보 */}
-      {requirementsData.source && (
-        <div className="source-footnote">
-          출처: {requirementsData.source.title}
-          {requirementsData.source.page ? ` (p.${requirementsData.source.page})` : ''}
-        </div>
-      )}
-
-      <button
-        type="button"
-        className="btn btn-primary"
-        onClick={handleCheck}
-        disabled={isChecking}
-        style={{ marginTop: '18px' }}
-      >
-        {isChecking ? '판정 중...' : '졸업 요건 판정하기'}
-      </button>
+        <button
+          type="submit"
+          className="btn btn-primary"
+          disabled={loading}
+          style={{ width: '100%', padding: '12px', fontSize: '15px' }}
+        >
+          {loading ? '판정 중...' : '졸업 요건 판정하기'}
+        </button>
+      </form>
     </div>
   );
 }
