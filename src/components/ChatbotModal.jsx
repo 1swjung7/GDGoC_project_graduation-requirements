@@ -48,7 +48,7 @@ export default function ChatbotModal({ condition }) {
     } catch (err) {
       const errorMessage = {
         sender: 'bot',
-        text: `오류가 발생했습니다: ${err.message || '답변을 불러오지 못했습니다.'}`,
+        text: `안내: ${err.message || '답변을 불러오지 못했습니다.'}`,
         sources: [],
       };
       setMessages((prev) => [...prev, errorMessage]);
@@ -56,6 +56,10 @@ export default function ChatbotModal({ condition }) {
       setIsLoading(false);
     }
   };
+
+  const contextLabel = condition
+    ? `${condition.year}학번 · ${condition.college}${condition.department ? ` ${condition.department}` : ''} 기준`
+    : '학적 미선택 (전체 기준)';
 
   return (
     <>
@@ -73,7 +77,12 @@ export default function ChatbotModal({ condition }) {
       {isOpen && (
         <div className="chat-modal">
           <div className="chat-header">
-            <span>🎓 졸업요건 AI 챗봇</span>
+            <div>
+              <div>🎓 졸업요건 AI 챗봇</div>
+              <div style={{ fontSize: '11px', opacity: 0.85, fontWeight: 400 }}>
+                {contextLabel}
+              </div>
+            </div>
             <button
               type="button"
               className="chat-close-btn"
@@ -89,13 +98,26 @@ export default function ChatbotModal({ condition }) {
                 key={index}
                 className={`chat-bubble ${msg.sender === 'user' ? 'chat-user' : 'chat-bot'}`}
               >
-                <div>{msg.text}</div>
+                <div style={{ whiteSpace: 'pre-line' }}>{msg.text}</div>
                 {msg.sources && msg.sources.length > 0 && (
                   <div className="chat-source-box">
                     <strong>참고 출처:</strong>
                     {msg.sources.map((src, i) => (
-                      <div key={i}>
-                        - {src.title} {src.page ? `(p.${src.page})` : ''}
+                      <div key={i} style={{ marginTop: '4px' }}>
+                        {src.url ? (
+                          <a
+                            href={src.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ color: '#7c3aed', textDecoration: 'underline' }}
+                          >
+                            📄 {src.title} {src.page ? `(p.${src.page})` : ''} ↗
+                          </a>
+                        ) : (
+                          <span>
+                            📄 {src.title} {src.page ? `(p.${src.page})` : ''}
+                          </span>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -113,7 +135,7 @@ export default function ChatbotModal({ condition }) {
           <form className="chat-input-area" onSubmit={handleSendMessage}>
             <input
               type="text"
-              placeholder="질문을 입력하세요..."
+              placeholder="궁금한 점을 입력하세요..."
               value={inputQuestion}
               onChange={(e) => setInputQuestion(e.target.value)}
               disabled={isLoading}

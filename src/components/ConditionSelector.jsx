@@ -7,206 +7,348 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
   const [departments, setDepartments] = useState([]);
   const [tracks, setTracks] = useState([]);
 
+  // 모든 선택값의 기본값을 빈 문자열('')로 두어 '-- 선택 --'이 먼저 보이도록 설정
   const [selectedYear, setSelectedYear] = useState('');
   const [selectedCollege, setSelectedCollege] = useState('');
+  const [hasDepartments, setHasDepartments] = useState(true);
   const [selectedDepartment, setSelectedDepartment] = useState('');
-  const [selectedTrack, setSelectedTrack] = useState('NONE');
+  const [selectedTrack, setSelectedTrack] = useState('');
+  const [isTracksLoaded, setIsTracksLoaded] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
 
+  // 1. 초기 진입 시 입학년도 목록만 불러오기 (자동 선택 없음)
   useEffect(() => {
-    async function loadYears() {
-      try {
-        const yearList = await graduationApi.getYears();
-        setYears(yearList || []);
-        if (yearList && yearList.length > 0) {
-          setSelectedYear(yearList[0]);
+    let isMounted = true;
+    graduationApi
+      .getYears()
+      .then((data) => {
+        if (isMounted && Array.isArray(data)) {
+          const sorted = [...data].sort((a, b) => Number(b) - Number(a));
+          setYears(sorted);
         }
-      } catch (err) {
-        onError?.(err.message || '입학년도 목록 조회 실패');
-      }
-    }
-    loadYears();
+      })
+      .catch((err) => {
+        if (isMounted && onError) {
+          onError(err.message || '입학년도 목록을 불러오지 못했습니다.');
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, [onError]);
 
-  useEffect(() => {
-    if (!selectedYear) return;
-    async function loadColleges() {
-      try {
-        const collegeList = await graduationApi.getColleges(selectedYear);
-        setColleges(collegeList || []);
-        if (collegeList && collegeList.length > 0) {
-          setSelectedCollege(collegeList[0].name);
-        } else {
-          setSelectedCollege('');
-          setDepartments([]);
-        }
-      } catch (err) {
-        onError?.(err.message || '단과대 목록 조회 실패');
-      }
-    }
-    loadColleges();
-  }, [selectedYear, onError]);
+  // 2. 입학년도 변경 시 -> 단과대·학과·이수유형을 모두 초기화
+  const handleYearChange = async (e) => {
+    const newYear = e.target.value;
+    setSelectedYear(newYear);
 
-  useEffect(() => {
-    if (!selectedYear || !selectedCollege) return;
-    async function loadDepartments() {
-      try {
-        const deptList = await graduationApi.getDepartments(selectedYear, selectedCollege);
-        setDepartments(deptList || []);
-        setSelectedDepartment(deptList && deptList.length > 0 ? deptList[0] : '');
-      } catch (err) {
-        onError?.(err.message || '학과 목록 조회 실패');
-      }
-    }
-    loadDepartments();
-  }, [selectedYear, selectedCollege, onError]);
+    setSelectedCollege('');
+    setColleges([]);
+    setHasDepartments(true);
+    setSelectedDepartment('');
+    setDepartments([]);
+    setSelectedTrack('');
+    setTracks([]);
+    setIsTracksLoaded(false);
+    if (onError) onError('');
 
-  useEffect(() => {
-    if (!selectedYear || !selectedCollege) return;
-    async function loadTracks() {
-      try {
-        const trackList = await graduationApi.getTracks(selectedYear, selectedCollege, selectedDepartment);
-        setTracks(trackList || []);
-        setSelectedTrack('NONE');
-      } catch (err) {
-        setTracks([]);
-        setSelectedTrack('NONE');
-      }
-    }
-    loadTracks();
-  }, [selectedYear, selectedCollege, selectedDepartment]);
+    if (!newYear) return;
 
-  const handleLoadRequirements = async () => {
-    if (!selectedYear || !selectedCollege) {
-      alert('입학년도와 단과대학을 선택해 주세요.');
+    try {
+      const data = await graduationApi.getColleges(newYear);
+      setColleges(Array.isArray(data) ? data : []);
+    } catch (err) {
+      if (onError) onError(err.message || '단과대 목록을 불러오지 못했습니다.');
+    }
+  };
+
+  // 3. 단과대 변경 시 -> 학과·이수유형 초기화
+  const handleCollegeChange = async (e) => {
+    const newCollege = e.target.value;
+    setSelectedCollege(newCollege);
+
+    setSelectedDepartment('');
+    setDepartments([]);
+    setSelectedTrack('');
+    setTracks([]);
+    setIsTracksLoaded(false);
+    if (onError) onError('');
+
+    if (!newCollege) {
+      setHasDepartments(true);
       return;
     }
 
-    setIsLoading(true);
-    onError?.('');
+    const collegeObj = colleges.find(
+      (c) => (typeof c === 'string' ? c : c.name) === newCollege
+    );
+    const deptExists =
+      typeof collegeObj === 'object' && collegeObj !== null
+        ? collegeObj.hasDepartments !== false
+        : true;
+
+    setHasDepartments(deptExists);
 
     try {
-      const data = await graduationApi.getRequirements(selectedYear, selectedCollege, selectedDepartment);
-      const currentTrackObj = tracks.find((t) => t.track === selectedTrack);
-      const trackItems = currentTrackObj ? currentTrackObj.items : [];
+      if (deptExists) {
+        const deptList = await graduationApi.getDepartments(selectedYear, newCollege);
+        setDepartments(Array.isArray(deptList) ? deptList : []);
+      } else {
+        // 학과가 없는 단과대는 바로 이수 유형 목록 조회
+        const trackList = await graduationApi.getTracks(selectedYear, newCollege, '');
+        const validTracks = (Array.isArray(trackList) ? trackList : []).filter(
+          (t) => t.track !== 'NONE'
+        );
+        setTracks(validTracks);
+        setIsTracksLoaded(true);
+        if (validTracks.length === 0) {
+          setSelectedTrack('NONE');
+        }
+      }
+    } catch (err) {
+      if (onError) onError(err.message || '학과 및 이수 유형을 불러오지 못했습니다.');
+    }
+  };
 
-      onRequirementsLoaded?.({
-        requirements: data,
+  // 4. 학과 변경 시 -> 이수유형 초기화 후 해당 학과의 이수유형 조회
+  const handleDepartmentChange = async (e) => {
+    const newDept = e.target.value;
+    setSelectedDepartment(newDept);
+    setSelectedTrack('');
+    setTracks([]);
+    setIsTracksLoaded(false);
+    if (onError) onError('');
+
+    if (!newDept) return;
+
+    try {
+      const trackList = await graduationApi.getTracks(
+        selectedYear,
+        selectedCollege,
+        newDept
+      );
+      const validTracks = (Array.isArray(trackList) ? trackList : []).filter(
+        (t) => t.track !== 'NONE'
+      );
+      setTracks(validTracks);
+      setIsTracksLoaded(true);
+      if (validTracks.length === 0) {
+        setSelectedTrack('NONE');
+      }
+    } catch (err) {
+      if (onError) onError(err.message || '이수 유형 목록을 불러오지 못했습니다.');
+    }
+  };
+
+  // 5. 졸업요건 조회 실행
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!selectedYear || !selectedCollege) return;
+    if (hasDepartments && !selectedDepartment) return;
+
+    const finalTrack = tracks.length === 0 ? 'NONE' : selectedTrack;
+    if (!finalTrack) return;
+
+    setIsLoading(true);
+    if (onError) onError('');
+
+    const deptParam = hasDepartments ? selectedDepartment : '';
+
+    try {
+      const requirements = await graduationApi.getRequirements(
+        selectedYear,
+        selectedCollege,
+        deptParam
+      );
+
+      const matchedTrack = tracks.find((t) => t.track === finalTrack);
+      const trackItems = matchedTrack?.items || [];
+
+      onRequirementsLoaded({
+        requirements,
         trackItems,
         condition: {
           year: Number(selectedYear),
           college: selectedCollege,
-          department: selectedDepartment,
-          track: selectedTrack,
+          department: deptParam,
+          track: finalTrack,
         },
       });
     } catch (err) {
-      onError?.(err.message || '졸업 요건 조회 실패');
+      if (onError) onError(err.message || '졸업요건을 불러오지 못했습니다.');
     } finally {
       setIsLoading(false);
     }
   };
 
+  const isSubmitDisabled =
+    isLoading ||
+    !selectedYear ||
+    !selectedCollege ||
+    (hasDepartments && !selectedDepartment) ||
+    !isTracksLoaded ||
+    (tracks.length > 0 && !selectedTrack);
+
+  const labelStyle = {
+    display: 'block',
+    fontSize: '13px',
+    fontWeight: 600,
+    marginBottom: '6px',
+    color: '#374151',
+  };
+
+  const selectStyle = {
+    width: '100%',
+    padding: '10px 12px',
+    borderRadius: '8px',
+    border: '1px solid #d1d5db',
+    fontSize: '14px',
+    backgroundColor: '#ffffff',
+  };
+
+  const isTrackDisabled = !isTracksLoaded || tracks.length === 0;
+
   return (
     <div className="card">
       <h2 className="card-title">
-        <span>📋</span> 1. 학적 조건 선택
+        <span>🎯</span> 1. 학적 조건 선택
       </h2>
 
-      <div className="form-group">
-        <label className="form-label" htmlFor="yearSelect">입학년도</label>
-        <select
-          id="yearSelect"
-          className="select-control"
-          value={selectedYear}
-          onChange={(e) => setSelectedYear(e.target.value)}
-        >
-          {years.map((y) => (
-            <option key={y} value={y}>
-              {y}학년도 입학
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="form-group">
-        <label className="form-label" htmlFor="collegeSelect">단과대학</label>
-        <select
-          id="collegeSelect"
-          className="select-control"
-          value={selectedCollege}
-          onChange={(e) => setSelectedCollege(e.target.value)}
-          disabled={colleges.length === 0}
-        >
-          {colleges.map((c) => (
-            <option key={c.name} value={c.name}>
-              {c.name} {c.hasDepartments ? '(학과 구분 있음)' : ''}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="form-group">
-        <label className="form-label" htmlFor="deptSelect">학과</label>
-        <select
-          id="deptSelect"
-          className="select-control"
-          value={selectedDepartment}
-          onChange={(e) => setSelectedDepartment(e.target.value)}
-        >
-          {departments.length === 0 ? (
-            <option value="">해당 없음 (단과대 공통)</option>
-          ) : (
-            departments.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))
-          )}
-        </select>
-      </div>
-
-      <div className="form-group">
-        <label className="form-label">이수 유형 선택</label>
-        <div className="radio-group">
-          <label className={`radio-label ${selectedTrack === 'NONE' ? 'active' : ''}`}>
-            <input
-              type="radio"
-              name="trackOption"
-              value="NONE"
-              checked={selectedTrack === 'NONE'}
-              onChange={() => setSelectedTrack('NONE')}
-            />
-            선택 안함
+      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        {/* 1) 입학년도 */}
+        <div>
+          <label htmlFor="select-year" style={labelStyle}>
+            입학년도 (교육과정 적용연도)
           </label>
-          {tracks.map((t) => (
-            <label
-              key={t.track}
-              className={`radio-label ${selectedTrack === t.track ? 'active' : ''}`}
-            >
-              <input
-                type="radio"
-                name="trackOption"
-                value={t.track}
-                checked={selectedTrack === t.track}
-                onChange={() => setSelectedTrack(t.track)}
-              />
-              {t.label}
-            </label>
-          ))}
+          <select
+            id="select-year"
+            value={selectedYear}
+            onChange={handleYearChange}
+            style={selectStyle}
+          >
+            <option value="">-- 입학년도 선택 --</option>
+            {years.map((y) => (
+              <option key={y} value={y}>
+                {y}학번
+              </option>
+            ))}
+          </select>
         </div>
-      </div>
 
-      <button
-        type="button"
-        className="btn btn-primary"
-        onClick={handleLoadRequirements}
-        disabled={isLoading || !selectedYear || !selectedCollege}
-        style={{ marginTop: '10px' }}
-      >
-        {isLoading ? '요건 불러오는 중...' : '요건 조회하기'}
-      </button>
+        {/* 2) 단과대학 */}
+        <div>
+          <label htmlFor="select-college" style={labelStyle}>
+            단과대학
+          </label>
+          <select
+            id="select-college"
+            value={selectedCollege}
+            onChange={handleCollegeChange}
+            disabled={!selectedYear}
+            style={{
+              ...selectStyle,
+              backgroundColor: !selectedYear ? '#f3f4f6' : '#ffffff',
+            }}
+          >
+            <option value="">
+              {selectedYear ? '-- 단과대학 선택 --' : '입학년도를 먼저 선택하세요'}
+            </option>
+            {colleges.map((c, idx) => {
+              const name = typeof c === 'string' ? c : c.name;
+              const isCommon =
+                typeof c === 'object' && c !== null && c.hasDepartments === false;
+              return (
+                <option key={`${name}-${idx}`} value={name}>
+                  {isCommon ? `${name} (단과대 공통)` : name}
+                </option>
+              );
+            })}
+          </select>
+        </div>
+
+        {/* 3) 학과(부) */}
+        <div>
+          <label htmlFor="select-department" style={labelStyle}>
+            학과(부)
+          </label>
+          <select
+            id="select-department"
+            value={selectedDepartment}
+            onChange={handleDepartmentChange}
+            disabled={!selectedCollege || !hasDepartments}
+            style={{
+              ...selectStyle,
+              backgroundColor:
+                !selectedCollege || !hasDepartments ? '#f3f4f6' : '#ffffff',
+            }}
+          >
+            <option value="">
+              {!selectedCollege
+                ? '단과대학을 먼저 선택하세요'
+                : !hasDepartments
+                ? '해당 없음 (단과대 공통 기준)'
+                : '-- 학과(부) 선택 --'}
+            </option>
+            {departments.map((d, idx) => {
+              const deptName = typeof d === 'string' ? d : d.name;
+              return (
+                <option key={`${deptName}-${idx}`} value={deptName}>
+                  {deptName}
+                </option>
+              );
+            })}
+          </select>
+        </div>
+
+        {/* 4) 이수 유형 (자유선택 과정 필수 택일) */}
+        <div>
+          <label htmlFor="select-track" style={labelStyle}>
+            이수 유형 (자유선택 택일)
+          </label>
+          <select
+            id="select-track"
+            value={selectedTrack}
+            onChange={(e) => setSelectedTrack(e.target.value)}
+            disabled={isTrackDisabled}
+            style={{
+              ...selectStyle,
+              backgroundColor: isTrackDisabled ? '#f3f4f6' : '#ffffff',
+            }}
+          >
+            {!isTracksLoaded ? (
+              <option value="">
+                {!selectedCollege
+                  ? '단과대학을 먼저 선택하세요'
+                  : hasDepartments && !selectedDepartment
+                  ? '학과(부)를 먼저 선택하세요'
+                  : '이수 유형 불러오는 중...'}
+              </option>
+            ) : tracks.length === 0 ? (
+              <option value="NONE">해당 없음 (단일전공 기준)</option>
+            ) : (
+              <>
+                <option value="">-- 이수 유형 선택 --</option>
+                {tracks.map((t) => (
+                  <option key={t.track} value={t.track}>
+                    {t.label}
+                  </option>
+                ))}
+              </>
+            )}
+          </select>
+        </div>
+
+        <button
+          type="submit"
+          className="btn btn-primary"
+          disabled={isSubmitDisabled}
+          style={{ marginTop: '6px' }}
+        >
+          {isLoading ? '요건 불러오는 중...' : '졸업 요건 조회하기'}
+        </button>
+      </form>
     </div>
   );
 }

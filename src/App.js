@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './App.css';
+import { graduationApi } from './api/graduationApi';
 import ConditionSelector from './components/ConditionSelector';
 import RequirementTable from './components/RequirementTable';
 import ResultDashboard from './components/ResultDashboard';
+import SourceCollection from './components/SourceCollection';
 import ChatbotModal from './components/ChatbotModal';
 
 export default function App() {
@@ -12,23 +14,45 @@ export default function App() {
   const [condition, setCondition] = useState(null);
   const [checkResult, setCheckResult] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
+  const [isServerConnected, setIsServerConnected] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    graduationApi
+      .checkHealth()
+      .then(() => {
+        if (isMounted) setIsServerConnected(true);
+      })
+      .catch(() => {
+        if (isMounted) setIsServerConnected(false);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const handleRequirementsLoaded = ({ requirements, trackItems, condition }) => {
     setRequirementsData(requirements);
     setTrackItems(trackItems);
     setCondition(condition);
     setCheckResult(null);
+    setErrorMessage('');
     setCurrentStep(2);
   };
 
   const handleCheckSuccess = (result) => {
     setCheckResult(result);
+    setErrorMessage('');
     setCurrentStep(3);
   };
 
   const handleError = (msg) => {
     setErrorMessage(msg);
   };
+
+  const conditionBadgeText = condition
+    ? `성신여대 ${condition.year}학번 ${condition.college}${condition.department ? ` ${condition.department}` : ''}`
+    : '성신여대 졸업요건 가이드';
 
   return (
     <div className="app-container">
@@ -37,8 +61,18 @@ export default function App() {
           <span>🎓</span> Grandly
         </h1>
         <div className="header-badges">
-          <span className="badge badge-info">성신여대 IT융합대학 컴퓨터공학과 졸업가이드</span>
-          <span className="badge badge-health-ok">● 시뮬레이션 모드</span>
+          <span className="badge badge-info">{conditionBadgeText}</span>
+          {isServerConnected === true && (
+            <span className="badge badge-health-ok">● 백엔드 연결됨</span>
+          )}
+          {isServerConnected === false && (
+            <span className="badge" style={{ background: '#fee2e2', color: '#b91c1c' }}>
+              ● 백엔드 연결 안 됨
+            </span>
+          )}
+          {isServerConnected === null && (
+            <span className="badge badge-info">● 서버 확인 중...</span>
+          )}
         </div>
       </header>
 
@@ -62,7 +96,7 @@ export default function App() {
         </button>
         <button
           type="button"
-          className={`btn ${currentStep === 3 ? 'btn-primary' : ''}`}
+          className={`btn ${currentStep === 3 || currentStep === 4 ? 'btn-primary' : ''}`}
           onClick={() => checkResult && setCurrentStep(3)}
           disabled={!checkResult}
           style={{ flex: 1, padding: '10px', fontSize: '13px' }}
@@ -93,16 +127,26 @@ export default function App() {
 
         {currentStep === 3 && (
           <div>
-            <ResultDashboard checkResult={checkResult} />
+            <ResultDashboard
+              checkResult={checkResult}
+              onOpenSources={() => setCurrentStep(4)}
+            />
             <button
               type="button"
               className="btn"
               onClick={() => setCurrentStep(2)}
-              style={{ marginTop: '16px', background: 'var(--border)' }}
+              style={{ marginTop: '12px', background: 'var(--border)' }}
             >
               ← 학점 다시 수정하기
             </button>
           </div>
+        )}
+
+        {currentStep === 4 && (
+          <SourceCollection
+            condition={condition}
+            onBack={() => setCurrentStep(3)}
+          />
         )}
       </main>
 
