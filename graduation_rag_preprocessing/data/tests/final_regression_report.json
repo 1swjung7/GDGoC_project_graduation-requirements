@@ -1,0 +1,361 @@
+{
+  "test_type": "structured_rag_offline_regression",
+  "total": 23,
+  "passed": 23,
+  "failed": 0,
+  "pass_rate": 1.0,
+  "details": [
+    {
+      "test_id": "Q001",
+      "question": "2023학번 인문과학대학의 교양, 전공, 졸업 총학점은 각각 얼마야?",
+      "status": "ok",
+      "structured_match_count": 1,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q002",
+      "question": "2021학번 인문과학대학의 졸업 총학점은?",
+      "status": "ok",
+      "structured_match_count": 1,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q003",
+      "question": "2022학번 인문과학대학의 교양 총학점과 졸업 총학점은?",
+      "status": "ok",
+      "structured_match_count": 1,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q004",
+      "question": "2023학번 화학·에너지융합학부의 교양 총학점과 전공 총학점은?",
+      "status": "ok",
+      "structured_match_count": 1,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q005",
+      "question": "2024학번 AI융합학부의 부전공과 복수전공 최소 학점은?",
+      "status": "ok",
+      "structured_match_count": 1,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q006",
+      "question": "2025학번 AI융합학부의 교양, 전공, 졸업 총학점은?",
+      "status": "ok",
+      "structured_match_count": 1,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q007",
+      "question": "2025학번 바이오헬스융합학부의 졸업 총학점과 전공 총학점은?",
+      "status": "ok",
+      "structured_match_count": 1,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q008",
+      "question": "2023학번부터 2025학번까지 공통교양 이수 기준은?",
+      "status": "ok",
+      "structured_match_count": 1,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q009",
+      "question": "2025학번 핵심교양 최소 이수학점과 영역 수는?",
+      "status": "ok",
+      "structured_match_count": 1,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q010",
+      "question": "AI융합학부 학생이 이수해야 하는 지정 교양과목은?",
+      "status": "ok",
+      "structured_match_count": 1,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q011",
+      "question": "화학·에너지융합학부 지정 교양과목 목록과 총 지정학점은 일치해?",
+      "status": "ok",
+      "structured_match_count": 1,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q012",
+      "question": "졸업할 때 총학점만 채우면 졸업할 수 있어?",
+      "status": "ok",
+      "structured_match_count": 1,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true,
+        "scoped_policy_records": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q013",
+      "question": "졸업하려면 정규 학기를 몇 학기 이상 이수해야 하고 평점은 얼마 이상이어야 해?",
+      "status": "ok",
+      "structured_match_count": 2,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q014",
+      "question": "교양 과목은 몇 점 이상 받아야 이수로 인정돼?",
+      "status": "ok",
+      "structured_match_count": 7,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q015",
+      "question": "핵심전공 과목은 모두 전공필수 과목이야?",
+      "status": "ok",
+      "structured_match_count": 2,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true,
+        "scoped_definition_records": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q016",
+      "question": "2026학년도 1학기 AZ001500 인문 고전의 이해는 인문과학대학 국어국문학과에서 전공인정돼?",
+      "status": "ok",
+      "structured_match_count": 1,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q017",
+      "question": "2026학년도 2학기 AA000100 응용국어학의 이해는 인문과학대학 국어국문학과에서 전공인정돼?",
+      "status": "ok",
+      "structured_match_count": 1,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q018",
+      "question": "바이오헬스융합학부 식품영양학전공의 졸업방식은?",
+      "status": "ok",
+      "structured_match_count": 1,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q019",
+      "question": "식품영양학과 2025학년도 2학기 졸업시험 합격 기준은?",
+      "status": "ok",
+      "structured_match_count": 1,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q020",
+      "question": "식품영양학과 2023학년도 졸업시험의 과목별 합격 점수는?",
+      "status": "source_not_found",
+      "structured_match_count": 1,
+      "source_count": 0,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q021",
+      "question": "2023학번 AI융합학부 전공필수 과목 전체 목록을 알려줘.",
+      "status": "coverage_limited",
+      "structured_match_count": 1,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true,
+        "coverage_only": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q022",
+      "question": "2023학년도 전공인정 과목 목록을 학과별로 보여줘.",
+      "status": "scope_not_covered",
+      "structured_match_count": 1,
+      "source_count": 0,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    },
+    {
+      "test_id": "Q023",
+      "question": "2024~2025학번 국제통상 연계전공의 복수전공과 부전공 이수학점은?",
+      "status": "ok",
+      "structured_match_count": 1,
+      "source_count": 1,
+      "checks": {
+        "filters": true,
+        "status": true,
+        "answer": true,
+        "source": true
+      },
+      "passed": true,
+      "failed_checks": []
+    }
+  ],
+  "limitations": [
+    "ChromaDB similarity ranking is not evaluated by this offline test.",
+    "Ollama free-form generation quality is not benchmarked; deterministic structured answers are verified."
+  ]
+}

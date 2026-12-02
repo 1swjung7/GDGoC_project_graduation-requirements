@@ -1,0 +1,73 @@
+{
+  "input_file": "data/raw/성신여대_2021-2025학번_졸업요건_전공인정_통합_검증본.json",
+  "dataset_title": "성신여대 2021~2025학번 졸업요건·전공인정 통합 데이터 (검증본)",
+  "scope_admission_years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "rag_chunk_count": 647,
+  "rag_chunk_counts_by_section": {
+    "institution": 1,
+    "scope": 1,
+    "how_to_use": 1,
+    "graduation_requirements_by_admission_year": 136,
+    "liberal_arts_general_rules.six_core_general_areas": 1,
+    "liberal_arts_general_rules.course_pass_threshold": 1,
+    "liberal_arts_general_rules.common_general_by_cohort": 4,
+    "liberal_arts_general_rules.core_general_by_cohort": 2,
+    "liberal_arts_general_rules.career_literacy_by_cohort": 1,
+    "liberal_arts_general_rules.career_course_exemptions": 4,
+    "liberal_arts_general_rules.general_education_minimum_totals_by_cohort": 4,
+    "liberal_arts_general_rules.source_pages": 1,
+    "liberal_arts_general_rules.scope_admission_years": 1,
+    "liberal_arts_general_rules.scope_note": 1,
+    "department_specific_required_general_education_courses": 10,
+    "major_completion_classification_rules": 3,
+    "major_course_catalog_snapshots": 203,
+    "major_course_catalog_coverage": 1,
+    "major_recognition_coverage": 1,
+    "graduation_method_by_program_2026_guide": 31,
+    "graduation_performance_and_required_courses": 12,
+    "department_graduation_exam_rules": 6,
+    "university_wide_thesis_and_exam_rules": 15,
+    "certification_requirements_and_abolitions": 3,
+    "global_graduation_conditions": 12,
+    "interdisciplinary_major_credit_requirements": 22,
+    "interdisciplinary_major_rules": 7,
+    "teacher_qualification_requirements": 7,
+    "graduation_registration_options": 3,
+    "required_category_credit_check": 1,
+    "data_quality_and_gaps": 6,
+    "sources_note": 1,
+    "general_education_policy_changes": 3,
+    "graduation_exam_coverage": 1,
+    "graduation_method_fallback_rule": 1,
+    "major_required_course_coverage_by_cohort": 136,
+    "runtime_query_requirements": 1,
+    "program_name_transition_notes": 2
+  },
+  "structured_lookup_count": 4390,
+  "structured_lookup_counts_by_section": {
+    "graduation_requirements_by_admission_year": 136,
+    "major_course_catalog_snapshots": 203,
+    "major_recognition_courses": 3915,
+    "major_required_course_coverage_by_cohort": 136
+  },
+  "source_registry_count": 13,
+  "output_files": {
+    "rag_chunks": "data/processed/rag_chunks.jsonl",
+    "structured_lookup": "data/processed/structured_lookup.jsonl"
+  },
+  "design_notes": [
+    "원본 JSON은 변경하지 않음.",
+    "벡터 검색용 텍스트와 원본 구조화 레코드를 분리함.",
+    "3,915개 전공인정 기록은 정확한 학과·과목코드 조회를 위해 structured_lookup에 보존하고, 벡터 유사도만으로 인정 여부를 판정하지 않도록 RAG 청크에서는 제외함.",
+    "academic_year는 전공인정 데이터에서 과목 개설 학년도이며 admission_year로 바꾸지 않음.",
+    "졸업시험 공지 period는 공지 시점이며 admission_year로 추정하지 않음.",
+    "null 필드는 원문에 없는 정보이므로 텍스트에 임의의 값을 생성하지 않음.",
+    "출처 ID, 페이지, URL 및 structured_data 원본 레코드를 청크에 유지함."
+  ]
+}

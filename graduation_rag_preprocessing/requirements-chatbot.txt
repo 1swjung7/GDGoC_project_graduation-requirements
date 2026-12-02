@@ -1,0 +1,2 @@
+# UI dependency. ChromaDB and sentence-transformers are installed by requirements-rag.txt.
+streamlit>=1.39,<2.0
