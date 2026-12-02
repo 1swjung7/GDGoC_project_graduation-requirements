@@ -1,70 +1,26 @@
-# Getting Started with Create React App
+## 프론트엔드 구현 내용
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+### 1주차: UI/UX 설계 및 개발 기반 구축
+* 퍼플 메인 컬러 테마 기반 와이어프레임 및 전체 User Flow(`1_학적 조건 선택` → `2_졸업 요건 조회` → `3_공식 출처 모아보기` → `4_챗봇`) 설계
+* React 프로젝트 구조 세팅, 화면별 컴포넌트 분리 및 로컬 개발 프록시(`localhost:8080`) 연동
+* 백엔드 공통 응답 래퍼(`ApiResponse`) 처리 및 REST API 호출 모듈(`graduationApi.js`) 구현[cite: 3, 4, 6]
 
-## Available Scripts
+### 2주차: 핵심 졸업요건 조회 및 판정 UI 구현
+* **학적 조건 선택 (`ConditionSelector`)**: 입학년도·단과대·학과·이수유형 연쇄 드롭다운 구현 및 학과가 없는 단과대(`hasDepartments: false`) 비활성화 예외 처리
+* **동적 학점 입력 (`RequirementTable`)**: 기준 판정 항목(`inputFields`)과 이수 유형별 추가 항목(`track.items`)을 결합한 동적 입력 폼 및 조회 전용 참고 항목(`referenceItems`) 분리 렌더링
+* **판정 결과 대시보드 (`ResultDashboard`)**: 전체 졸업요건 충족 여부 배너 및 영역별 기준·취득·부족 학점 비교 테이블 구현[cite: 3, 4]
 
-In the project directory, you can run:
+### 3주차: 백엔드 실서버 연동 및 신규 화면·UX 고도화
+* **백엔드 실서버 API 연동 전환**: 로컬 목업(시뮬레이션) 데이터 제거 후 실제 Spring Boot API 전체 연동 및 헤더 서버 연결 상태(`/api/health`) 배지 적용
+* **공식 출처 모아보기 (`SourceCollection`)**: `GET /api/sources` 연동을 통한 학번별 공식 문서 카드 리스트 출력, `전체`·`교육과정`·`학칙` 카테고리 탭 필터링 및 원문 새 탭 열기 연결
+* **AI 챗봇 모달 (`ChatbotModal`)**: 퍼플 플로팅 버튼(FAB) 및 대화창 구현, `POST /api/chat` 호출 시 현재 선택된 학적 정보(`year`, `college`, `department`) 자동 포함 전송, 답변 하단 근거 출처(문서명·페이지·원문 링크) 표시
+* **UX 및 학칙 디테일 개선**:
+  * 드롭다운 `-- 선택 --` 기본값 적용 및 입학년도·단과대 변경 시 하위 선택값 자동 초기화
+  * 단과대 공통 기준 학과 `(단과대 공통)` 표기 및 일반 학과 자유선택 트랙 필수 택일(단일전공 학과 예외 처리) 반영
+  * 일반교양·일반선택 등을 입력하는 `기타 학점` 칸 추가로 `총 취득 학점` 실시간 자동 합산
+  * 판정 결과 화면 상단 총 이수 학점 기준 이수 진척률(`%`) 프로그레스 바 추가[cite: 4, 5, 6]
 
-### `npm start`
-
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
-
-### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+### 4주차 (예정): 특수 학칙 UI 보완 · 통합 테스트 · 배포
+* 백엔드 스펙 조율에 따른 `교직이수` 트랙 및 특수 학적(편입생·재입학생·중복인정학점) 유의사항 안내 UI 보완
+* 모바일·데스크톱 반응형 레이아웃 및 로딩·에러 상태 UI 폴리싱
+* 전체 E2E 사용자 플로우 및 AI 챗봇 실서버 연동 통합 테스트, 프로덕션 빌드 및 웹 배포
