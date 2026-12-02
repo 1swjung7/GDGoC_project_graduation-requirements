@@ -195,28 +195,38 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
     display: 'block',
     fontSize: '13px',
     fontWeight: 600,
-    marginBottom: '6px',
+    marginBottom: '5px',
     color: '#374151',
   };
 
   const selectStyle = {
     width: '100%',
-    padding: '10px 12px',
+    padding: '9px 12px',
     borderRadius: '8px',
     border: '1px solid #d1d5db',
     fontSize: '14px',
     backgroundColor: '#ffffff',
   };
 
-  const isTrackDisabled = !isTracksLoaded || tracks.length === 0;
+  const placeholderBoxStyle = {
+    padding: '9px 12px',
+    borderRadius: '8px',
+    border: '1px solid #e5e7eb',
+    backgroundColor: '#f3f4f6',
+    color: '#6b7280',
+    fontSize: '13px',
+  };
 
   return (
     <div className="card">
-      <h2 className="card-title">
+      <h2 className="card-title" style={{ marginBottom: '12px' }}>
         <span>🎯</span> 1. 학적 조건 선택
       </h2>
 
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <form
+        onSubmit={handleSubmit}
+        style={{ display: 'flex', flexDirection: 'column', gap: '11px' }}
+      >
         {/* 1) 입학년도 */}
         <div>
           <label htmlFor="select-year" style={labelStyle}>
@@ -302,49 +312,81 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
           </select>
         </div>
 
-        {/* 4) 이수 유형 (자유선택 과정 필수 택일) */}
+        {/* 4) 이수 유형 (라디오 버튼) */}
         <div>
-          <label htmlFor="select-track" style={labelStyle}>
-            이수 유형 (자유선택 택일)
-          </label>
-          <select
-            id="select-track"
-            value={selectedTrack}
-            onChange={(e) => setSelectedTrack(e.target.value)}
-            disabled={isTrackDisabled}
-            style={{
-              ...selectStyle,
-              backgroundColor: isTrackDisabled ? '#f3f4f6' : '#ffffff',
-            }}
-          >
-            {!isTracksLoaded ? (
-              <option value="">
-                {!selectedCollege
-                  ? '단과대학을 먼저 선택하세요'
-                  : hasDepartments && !selectedDepartment
-                  ? '학과(부)를 먼저 선택하세요'
-                  : '이수 유형 불러오는 중...'}
-              </option>
-            ) : tracks.length === 0 ? (
-              <option value="NONE">해당 없음 (단일전공 기준)</option>
-            ) : (
-              <>
-                <option value="">-- 이수 유형 선택 --</option>
-                {tracks.map((t) => (
-                  <option key={t.track} value={t.track}>
-                    {t.label}
-                  </option>
-                ))}
-              </>
-            )}
-          </select>
+          <span style={labelStyle}>이수 유형</span>
+
+          {!isTracksLoaded ? (
+            <div style={placeholderBoxStyle}>
+              {!selectedCollege
+                ? '단과대학을 먼저 선택하세요'
+                : hasDepartments && !selectedDepartment
+                ? '학과(부)를 먼저 선택하세요'
+                : '이수 유형 불러오는 중...'}
+            </div>
+          ) : tracks.length === 0 ? (
+            <div style={placeholderBoxStyle}>해당 없음 (단일전공 기준)</div>
+          ) : (
+            <div
+              role="radiogroup"
+              aria-label="이수 유형"
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '8px',
+              }}
+            >
+              {tracks.map((t) => {
+                const isSelected = selectedTrack === t.track;
+                return (
+                  <label
+                    key={t.track}
+                    style={{
+                      flex: '1 1 0',
+                      minWidth: '90px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '6px',
+                      padding: '9px 8px',
+                      borderRadius: '8px',
+                      border: isSelected
+                        ? '1.5px solid #7c3aed'
+                        : '1px solid #d1d5db',
+                      backgroundColor: isSelected ? '#f5f3ff' : '#ffffff',
+                      color: isSelected ? '#6d28d9' : '#374151',
+                      fontSize: '13px',
+                      fontWeight: isSelected ? 600 : 400,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                      transition: 'all 0.15s ease',
+                    }}
+                  >
+                    <input
+                      type="radio"
+                      name="track"
+                      value={t.track}
+                      checked={isSelected}
+                      onChange={(e) => setSelectedTrack(e.target.value)}
+                      style={{
+                        margin: 0,
+                        accentColor: '#7c3aed',
+                        cursor: 'pointer',
+                      }}
+                    />
+                    <span>{t.label}</span>
+                  </label>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <button
           type="submit"
           className="btn btn-primary"
           disabled={isSubmitDisabled}
-          style={{ marginTop: '6px' }}
+          style={{ marginTop: '4px', padding: '11px' }}
         >
           {isLoading ? '요건 불러오는 중...' : '졸업 요건 조회하기'}
         </button>

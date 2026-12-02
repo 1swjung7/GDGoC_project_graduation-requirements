@@ -87,57 +87,67 @@ export default function RequirementTable({
     }
   };
 
+  const inputStyle = {
+    width: '72px',
+    padding: '6px 8px',
+    textAlign: 'right',
+    borderRadius: '6px',
+    border: '1px solid var(--border)',
+    fontSize: '14px',
+  };
+
   return (
-    <div className="card" style={{ marginTop: '20px' }}>
+    <div className="card">
       <div
         style={{
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          marginBottom: '16px',
+          gap: '8px',
+          marginBottom: '10px',
         }}
       >
-        <h2 style={{ fontSize: '18px', fontWeight: 'bold' }}>
+        <h2 style={{ fontSize: '16px', fontWeight: 'bold', margin: 0 }}>
           2. 취득 학점 입력
         </h2>
-        <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-          {condition?.department || requirementsData.college} (총 {requirementsData.totalCredits}학점 기준)
+        <span style={{ fontSize: '12px', color: 'var(--text-muted)', textAlign: 'right' }}>
+          {condition?.department || requirementsData.college} (총 {requirementsData.totalCredits}학점)
         </span>
       </div>
 
       <form onSubmit={handleSubmit}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '12px' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '10px' }}>
           <thead>
             <tr
               style={{
                 borderBottom: '2px solid var(--border)',
                 textAlign: 'left',
-                fontSize: '13px',
+                fontSize: '12px',
                 color: 'var(--text-muted)',
               }}
             >
-              <th style={{ padding: '8px' }}>구분 항목</th>
-              <th style={{ padding: '8px', textAlign: 'center' }}>기준 학점</th>
-              <th style={{ padding: '8px', textAlign: 'right' }}>취득 학점 입력</th>
+              <th style={{ padding: '6px 4px' }}>구분 항목</th>
+              <th style={{ padding: '6px 4px', textAlign: 'center' }}>기준</th>
+              <th style={{ padding: '6px 4px', textAlign: 'right' }}>취득 학점</th>
             </tr>
           </thead>
           <tbody>
             {allInputFields.map((field) => (
               <tr key={field.code} style={{ borderBottom: '1px solid var(--border)' }}>
-                <td style={{ padding: '10px 8px', fontSize: '14px', fontWeight: '500' }}>
+                <td style={{ padding: '6px 4px', fontSize: '13.5px', fontWeight: 500 }}>
                   {field.label}
                 </td>
                 <td
                   style={{
-                    padding: '10px 8px',
+                    padding: '6px 4px',
                     textAlign: 'center',
-                    fontSize: '14px',
+                    fontSize: '13px',
                     color: 'var(--text-muted)',
                   }}
                 >
                   {field.required}학점
                 </td>
-                <td style={{ padding: '10px 8px', textAlign: 'right' }}>
+                <td style={{ padding: '6px 4px', textAlign: 'right' }}>
                   <input
                     type="number"
                     min="0"
@@ -145,14 +155,7 @@ export default function RequirementTable({
                     value={completed[field.code] ?? ''}
                     onChange={(e) => handleCreditChange(field.code, e.target.value)}
                     onFocus={(e) => e.target.select()}
-                    style={{
-                      width: '80px',
-                      padding: '8px',
-                      textAlign: 'right',
-                      borderRadius: '6px',
-                      border: '1px solid var(--border)',
-                      fontSize: '14px',
-                    }}
+                    style={inputStyle}
                   />
                 </td>
               </tr>
@@ -160,15 +163,22 @@ export default function RequirementTable({
 
             {/* 기타 학점 입력행 (일반교양, 일반선택 등) */}
             <tr style={{ borderBottom: '1px solid var(--border)' }}>
-              <td style={{ padding: '10px 8px', fontSize: '14px', fontWeight: '500' }}>
-                <div>기타 학점</div>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+              <td style={{ padding: '6px 4px', fontSize: '13.5px', fontWeight: 500 }}>
+                <span>기타 학점</span>
+                <span
+                  style={{
+                    display: 'block',
+                    fontSize: '11px',
+                    fontWeight: 400,
+                    color: 'var(--text-muted)',
+                  }}
+                >
                   일반교양 · 일반선택 등
-                </div>
+                </span>
               </td>
               <td
                 style={{
-                  padding: '10px 8px',
+                  padding: '6px 4px',
                   textAlign: 'center',
                   fontSize: '13px',
                   color: 'var(--text-muted)',
@@ -176,7 +186,7 @@ export default function RequirementTable({
               >
                 -
               </td>
-              <td style={{ padding: '10px 8px', textAlign: 'right' }}>
+              <td style={{ padding: '6px 4px', textAlign: 'right' }}>
                 <input
                   type="number"
                   min="0"
@@ -184,14 +194,7 @@ export default function RequirementTable({
                   value={otherCredits}
                   onChange={(e) => handleOtherCreditsChange(e.target.value)}
                   onFocus={(e) => e.target.select()}
-                  style={{
-                    width: '80px',
-                    padding: '8px',
-                    textAlign: 'right',
-                    borderRadius: '6px',
-                    border: '1px solid var(--border)',
-                    fontSize: '14px',
-                  }}
+                  style={inputStyle}
                 />
               </td>
             </tr>
@@ -200,19 +203,19 @@ export default function RequirementTable({
             <tr style={{ background: '#FAF5FF', borderTop: '2px solid var(--primary-light)' }}>
               <td
                 style={{
-                  padding: '12px 8px',
-                  fontSize: '14px',
+                  padding: '8px 4px',
+                  fontSize: '13.5px',
                   fontWeight: 'bold',
                   color: 'var(--primary)',
                 }}
               >
-                총 취득 학점
+                총 취득 학점 (자동 합산)
               </td>
               <td
                 style={{
-                  padding: '12px 8px',
+                  padding: '8px 4px',
                   textAlign: 'center',
-                  fontSize: '14px',
+                  fontSize: '13.5px',
                   fontWeight: 'bold',
                   color: 'var(--primary)',
                 }}
@@ -221,9 +224,9 @@ export default function RequirementTable({
               </td>
               <td
                 style={{
-                  padding: '12px 8px',
+                  padding: '8px 4px',
                   textAlign: 'right',
-                  fontSize: '16px',
+                  fontSize: '15px',
                   fontWeight: 'bold',
                   color: 'var(--primary)',
                 }}
@@ -237,24 +240,24 @@ export default function RequirementTable({
         {/* 기타 학점 및 중복 인정 안내 문구 */}
         <div
           style={{
-            marginBottom: '16px',
-            fontSize: '12px',
+            marginBottom: '10px',
+            fontSize: '11.5px',
             color: 'var(--text-muted)',
-            lineHeight: 1.5,
+            lineHeight: 1.4,
           }}
         >
-          ※ 위 세부 항목에 포함되지 않는 일반교양·일반선택 이수 학점을 <b>기타 학점</b>에 입력하면 총 취득 학점이 자동 계산됩니다. (중복 인정 학점이 있는 경우 총 취득 학점에는 한 번만 반영되도록 입력해 주세요.)
+          ※ 일반교양·일반선택 학점을 <b>기타 학점</b>에 입력하면 총 학점이 자동 합산됩니다. (중복 인정 학점은 총 학점에 1회만 반영)
         </div>
 
         {/* 참고용 항목 */}
         {requirementsData.referenceItems?.length > 0 && (
           <div
             style={{
-              marginBottom: '20px',
-              padding: '12px',
+              marginBottom: '12px',
+              padding: '8px 10px',
               background: '#F8F9FA',
               borderRadius: '8px',
-              fontSize: '12px',
+              fontSize: '11.5px',
               color: 'var(--text-muted)',
             }}
           >
@@ -269,7 +272,7 @@ export default function RequirementTable({
           type="submit"
           className="btn btn-primary"
           disabled={loading}
-          style={{ width: '100%', padding: '12px', fontSize: '15px' }}
+          style={{ width: '100%', padding: '11px', fontSize: '14px' }}
         >
           {loading ? '판정 중...' : '졸업 요건 판정하기'}
         </button>
