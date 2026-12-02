@@ -59,13 +59,13 @@ class RegistrationPolicyTests(unittest.TestCase):
         self.assertIn("검증용 변경 기간", response["answer"])
         self.assertNotIn("4회", response["answer"])
 
-    def test_cpr_generation_uses_only_cpr_rule_and_guide_source(self):
-        with patch("rag.call_ollama", return_value="교직 이수자는 심폐소생술 실습을 2회 이수해야 합니다.") as generate:
+    def test_cpr_rule_and_scope_are_returned_without_generation(self):
+        with patch("rag.call_ollama", side_effect=AssertionError("CPR facts must not be generated")):
             response = self.answer("G003")
-        context = generate.call_args.args[1]
-        self.assertIn("2017년 8월 이후", context)
-        self.assertNotIn("졸업논문", context)
-        self.assertNotIn("교직중복인정", context)
+        self.assertIn("2017년 8월 이후", response["answer"])
+        self.assertIn("교직", response["answer"])
+        self.assertNotIn("졸업논문", response["answer"])
+        self.assertNotIn("교직중복인정", response["answer"])
         self.assertTrue(evaluate_policy_case(self.cases["G003"], response)["passed"])
 
     def test_previous_incorrect_generated_answers_are_rejected(self):

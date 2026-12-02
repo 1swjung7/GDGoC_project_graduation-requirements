@@ -51,6 +51,31 @@ def is_cpr_query(query: str) -> bool:
     return "심폐소생술" in compact(query)
 
 
+def is_course_grade_query(query: str) -> bool:
+    q = compact(query)
+    if any(term in q for term in ("재수강", "장학", "이의신청", "환불", "신청기간")):
+        return False
+    return any(term in q for term in ("몇점", "성적", "평점", "등급", "이수인정", "d-"))
+
+
+def policy_sections(query: str) -> set[str]:
+    """Only expose policy groups explicitly requested by the question."""
+    q = compact(query)
+    if is_registration_query(q):
+        return {"graduation_registration_options"}
+    if is_cpr_query(q):
+        return {"teacher_qualification_requirements"}
+    sections = set()
+    if any(term in q for term in ("평점", "gpa", "학기", "총학점", "학점만", "영역별", "세부이수",
+                                  "졸업요건", "졸업조건", "졸업규정", "학사규정", "규정을설명")):
+        sections.add("global_graduation_conditions")
+    if any(term in q for term in ("학점만", "영역별", "세부이수")):
+        sections.add("required_category_credit_check")
+    if any(term in q for term in ("논문", "졸업시험", "졸업고사", "외국어", "영어", "졸업인증")):
+        sections.add("university_wide_thesis_and_exam_rules")
+    return sections
+
+
 def unique_keep_order(values: list[str]) -> list[str]:
     seen: set[str] = set()
     result: list[str] = []
@@ -256,6 +281,12 @@ class QueryParser:
             filters["college"] = college
 
         program = self._find_longest_match(q, self.programs)
+        # An unknown explicitly named department is still a hard constraint.
+        # Dropping it would turn a department question into a college-only lookup.
+        if not program:
+            named_program = re.search(r"([가-힣A-Za-z0-9·]+(?:학과|학부))", q)
+            if named_program:
+                program = named_program.group(1)
         if program:
             # If a full recognized-department string is found, prefer it as the
             # recognized_department and keep the terminal department as program.
@@ -366,6 +397,9 @@ class QueryParser:
                 missing_required.append("admission_year")
             if not filters.get("program"):
                 missing_required.append("program")
+        elif intent in {"common_general", "core_general"}:
+            if "admission_year" not in filters and "admission_year_range" not in filters:
+                missing_required.append("admission_year")
         elif intent == "major_recognition":
             if "academic_year" not in filters:
                 missing_required.append("academic_year")

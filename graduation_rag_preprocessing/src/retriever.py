@@ -20,7 +20,7 @@ import unicodedata
 from pathlib import Path
 from typing import Any, Iterable
 
-from query_parser import is_cpr_query, is_registration_query, registration_types
+from query_parser import is_cpr_query, is_course_grade_query, is_registration_query, registration_types
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 LOOKUP_PATH = PROJECT_ROOT / "data" / "processed" / "structured_lookup.jsonl"
@@ -173,7 +173,7 @@ class GraduationRetriever:
         if program and not candidates:
             # A college-level row is not a program-level result. It is returned only
             # as a clearly-labelled broader fallback when the college is known.
-            if college:
+            if college and any(norm(program) == norm(known) for known in self.parser.programs):
                 for item in self.lookup_rows:
                     if item.get("record_type") != "graduation_requirements_by_admission_year":
                         continue
@@ -280,14 +280,20 @@ class GraduationRetriever:
             ids = set()
         elif "총학점" in q:
             ids = {"total_credits", "category_minimums"}
-        elif any(t in q for t in ["학기", "평점", "gpa", "성적"]):
-            ids = {"eight_semesters", "gpa"}
+        elif any(t in q for t in ["학기", "평점", "gpa"]):
+            ids = set()
+            if "학기" in q:
+                ids.add("eight_semesters")
+            if "평점" in q or "gpa" in q:
+                ids.add("gpa")
         elif any(t in q for t in ["교양", "이수인정", "몇점"]):
             ids = {"general_education", "course_completion_grade"}
         elif "전공필수" in q or "핵심전공" in q:
             ids = {"major_requirements"}
         elif "논문" in q or "졸업시험" in q or "졸업고사" in q:
             ids = {"department_thesis_exam_performance"}
+        elif any(t in q for t in ["졸업요건", "졸업조건", "졸업규정", "학사규정", "규정을설명"]):
+            ids = {r.get("id") for r in conditions}
         else:
             # Unknown policy questions must not receive all unrelated rules.
             ids = set()
@@ -345,9 +351,8 @@ class GraduationRetriever:
                 result.append({"record_type": "department_specific_required_general_education_courses", "record": r, "source": {"document": "2026학년도 졸업가이드(2026.10)", "page": r.get("source_page"), "source_id": "GRAD_GUIDE_2026_10"}})
 
         elif intent in {"common_general", "core_general", "general_education"}:
-            result.extend(self._lookup_general_education(intent, filters))
-            if intent == "general_education":
-                result.extend(self._lookup_global_conditions(query))
+            if intent != "general_education" or is_course_grade_query(query):
+                result.extend(self._lookup_general_education(intent, filters))
 
         elif intent == "graduation_exam":
             program = filters.get("program")
@@ -388,10 +393,27 @@ class GraduationRetriever:
             ]
             wanted = {target for source, target in term_groups if source in query}
             if wanted:
+                rule_matches = []
                 for r in self.raw.get("university_wide_thesis_and_exam_rules", []) or []:
                     blob = norm(json.dumps(r, ensure_ascii=False))
                     if any(norm(term) in blob for term in wanted):
-                        result.append({"record_type": "university_wide_thesis_and_exam_rules", "record": r, "source": source_ref(r)})
+                        rule_matches.append(r)
+                # Distinguish e.g. a thesis plan deadline from eligibility to
+                # submit a thesis. Similar policy titles are not interchangeable.
+                # Match the source's own topic words, not fixed policy values.
+                scores = []
+                for record in rule_matches:
+                    terms = []
+                    for token in re.findall(r"[가-힣A-Za-z]+", record.get("topic", "")):
+                        for common in ("졸업", "논문", "제출", "필수", "이수", "기준"):
+                            token = token.replace(common, "")
+                        if len(token) >= 2 and token not in {"교과목", "과목", "방식"}:
+                            terms.append(token)
+                    scores.append(sum(len(term) for term in terms if norm(term) in norm(query)))
+                best = max(scores, default=0)
+                if best:
+                    rule_matches = [record for record, score in zip(rule_matches, scores) if score == best]
+                result.extend({"record_type": "university_wide_thesis_and_exam_rules", "record": r, "source": source_ref(r)} for r in rule_matches)
 
         elif intent == "major_required_courses":
             # Explain the difference only when the user actually asks whether
@@ -546,10 +568,24 @@ class GraduationRetriever:
                 missing_required = [x for x in missing_required if x != "admission_year"]
                 notes.append("조회된 지정 교양 규칙은 데이터셋 범위의 2021~2025학번에 모두 적용된다고 기록되어 있습니다.")
 
-        if missing_required:
-            status = "needs_clarification"
         if not structured and not vector_evidence:
             status = "no_evidence"
+        # Similar text cannot establish an exact course, cohort or exam match.
+        # Keep vector results for diagnostics, but never use them as a substitute.
+        exact_intents = {
+            "graduation_credit", "major_recognition", "graduation_exam", "graduation_method",
+            "department_specific_general_education", "common_general", "core_general",
+            "major_required_courses", "interdisciplinary_major", "general_education",
+        }
+        if parsed.get("intent") in exact_intents and not structured:
+            status = "no_evidence"
+        if missing_required:
+            status = "needs_clarification"
+        cohort_intents = exact_intents - {"major_recognition", "graduation_exam", "graduation_method", "interdisciplinary_major"}
+        requested_years = years_from_filter(parsed.get("filters", {}))
+        if parsed.get("intent") in cohort_intents and requested_years and not requested_years.issubset(SUPPORTED_COHORTS):
+            status = "scope_not_covered"
+            notes.append("현재 지원 입학학번은 2021~2025학번입니다. 요청 범위의 일부에만 맞는 기준은 전체 범위에 적용하지 않습니다.")
         if parsed.get("intent") == "major_recognition":
             ay = parsed.get("filters", {}).get("academic_year")
             available = (self.raw.get("major_recognition_coverage") or {}).get("available_years", [])
@@ -561,7 +597,7 @@ class GraduationRetriever:
             status = "source_not_found"
         if parsed.get("intent") == "major_required_courses":
             coverage = [x for x in structured if x.get("record_type") == "major_required_course_coverage_by_cohort"]
-            if coverage and any((x.get("record") or {}).get("major_required_course_status") != "obtained" for x in coverage):
+            if status != "scope_not_covered" and coverage and any((x.get("record") or {}).get("major_required_course_status") != "obtained" for x in coverage):
                 status = "coverage_limited"
 
         return {

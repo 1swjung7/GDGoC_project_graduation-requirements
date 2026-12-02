@@ -1,5 +1,5 @@
 {
-  "created_at_utc": "2026-12-02T09:44:39.392538+00:00",
+  "created_at_utc": "2026-12-02T14:36:12.457637+00:00",
   "all_checks_passed": true,
   "checks": {
     "exact_chunk_ids": true,
@@ -43,7 +43,7 @@
       "question": "학사학위취득 유예는 최대 몇 회까지 가능해?",
       "passed": true,
       "expected_section": "graduation_registration_options",
-      "latency_seconds": 6.8989,
+      "latency_seconds": 7.5558,
       "top_k_sections": [
         "graduation_registration_options",
         "graduation_registration_options",
@@ -68,7 +68,7 @@
       "question": "학점등록과 논문·인증등록의 수강신청 가능 여부는 어떻게 달라?",
       "passed": true,
       "expected_section": "graduation_registration_options",
-      "latency_seconds": 0.0277,
+      "latency_seconds": 0.0434,
       "top_k_sections": [
         "graduation_registration_options",
         "graduation_registration_options",
@@ -93,7 +93,7 @@
       "question": "교직 이수자는 심폐소생술 실습을 몇 회 이수해야 해?",
       "passed": true,
       "expected_section": "teacher_qualification_requirements",
-      "latency_seconds": 0.0295,
+      "latency_seconds": 0.0576,
       "top_k_sections": [
         "teacher_qualification_requirements",
         "teacher_qualification_requirements",

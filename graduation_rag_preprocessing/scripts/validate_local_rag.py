@@ -156,7 +156,7 @@ def main() -> int:
     passed = error is None and bool(details) and all(item["passed"] for item in checks + details)
     report = {"created_at_utc": datetime.now(timezone.utc).isoformat(), "all_checks_passed": passed,
               "mocked_external_dependencies": False, "error": error, "checks": checks, "timings": timings, "cases": details,
-              "limitations": ["등록·유예는 원본 구조화 값으로 직접 답변하고, 심폐소생술 설명은 실제 Ollama로 생성합니다.",
+              "limitations": ["등록·유예·심폐소생술은 원본 구조화 값으로 직접 답변합니다. 모델의 원문 선택 경로는 validate_answer_grounding.py에서 별도로 검사합니다.",
                               "정책 답변은 조건·등록방식별 값·금지 표현·정확한 출처를 검사하며 포괄적 의미 정확도 평가는 아닙니다. 별도 내용 검토도 필요합니다.",
                               "Spring·프론트·배포 서버와의 통합은 검증하지 않습니다."]}
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

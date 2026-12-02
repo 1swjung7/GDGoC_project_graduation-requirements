@@ -1,0 +1,2 @@
+# 평가 결과 표의 표준 줄 끝 문자를 허용하고 원본 기록을 보존한다.
+graduation_rag_preprocessing/data/tests/*.csv whitespace=cr-at-eol

@@ -1,0 +1,770 @@
+{
+  "mocked_external_dependencies": false,
+  "cases": [
+    {
+      "id": "H001",
+      "question": "2026학년도 1학기 ZZ999999 국어국문학과 전공인정 돼?",
+      "parsed": {
+        "query": "2026학년도 1학기 ZZ999999 국어국문학과 전공인정 돼?",
+        "filters": {
+          "academic_year": 2026,
+          "semester": "1학기",
+          "course_code": "ZZ999999",
+          "program": "국어국문학과",
+          "requirement_type": "major_recognition"
+        },
+        "intent": "major_recognition",
+        "missing_required": [],
+        "warnings": [],
+        "needs_clarification": false,
+        "context_conflicts": []
+      },
+      "retrieval_status": "ok",
+      "answer_status": "ok",
+      "answer": "2026학년도 1학기 ZZ999999 국어국문학과 전공인정 여부는 **예**입니다.  \n근거로, 2026학년도 졸업가이드(2026.10)에서 \"학번별 졸업학점 기준\" 항목에서 \"국어국문학과\" 학과/전공을 명시하고, \"같은 행 공통 학점 여부: 예\"와 같은 정보가 포함되어 있습니다.",
+      "sources": [
+        {
+          "source_id": "GRAD_GUIDE_2026_10",
+          "title": "2026학년도 졸업가이드(2026.10)",
+          "page": [
+            18,
+            20
+          ],
+          "url": null,
+          "pages_total": null,
+          "type": "uploaded_official_pdf",
+          "page_status": "exact"
+        },
+        {
+          "source_id": null,
+          "title": "제목 미기록 자료",
+          "page": null,
+          "url": "https://www.sungshin.ac.kr/korean/11157/subview.do",
+          "pages_total": null,
+          "type": null,
+          "page_status": "not_recorded"
+        }
+      ],
+      "vector_evidence": [
+        {
+          "id": "graduation_requirements_by_a_00072_cbe2e7af7479",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.10877490043640137
+        },
+        {
+          "id": "graduation_requirements_by_a_00104_9a2bca9b7e19",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.10881596803665161
+        },
+        {
+          "id": "graduation_requirements_by_a_00108_646848a9cf41",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.1094769835472107
+        },
+        {
+          "id": "graduation_requirements_by_a_00076_3a855643b9bb",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.10990595817565918
+        },
+        {
+          "id": "major_course_catalog_snapsho_00055_a38b56f38859",
+          "section": "major_course_catalog_snapshots",
+          "distance": 0.11065435409545898
+        }
+      ],
+      "latency_seconds": 39.905
+    },
+    {
+      "id": "H002",
+      "question": "2026학번 국어국문학과 공통교양 기준은?",
+      "parsed": {
+        "query": "2026학번 국어국문학과 공통교양 기준은?",
+        "filters": {
+          "admission_year": 2026,
+          "program": "국어국문학과",
+          "requirement_type": "common_general"
+        },
+        "intent": "common_general",
+        "missing_required": [],
+        "warnings": [],
+        "needs_clarification": false,
+        "context_conflicts": []
+      },
+      "retrieval_status": "ok",
+      "answer_status": "ok",
+      "answer": "2026학번 국어국문학과 공통교양 기준은 다음과 같습니다:\n\n- **과목명**: 국문학의 이해  \n- **과목코드**: AA000200  \n- **학점**: 3  \n- **학과/전공**: 국어국문학과  \n- **학기**: 1학기  \n- **전공필수 확정 여부**: **not_confirmed**  \n\n이 기준은 핵심전공으로 표시된 공개 교육과정 과목이며, 전공필수라고 단정하지 않음.",
+      "sources": [
+        {
+          "source_id": null,
+          "title": "제목 미기록 자료",
+          "page": null,
+          "url": "https://www.sungshin.ac.kr/korean/11157/subview.do",
+          "pages_total": null,
+          "type": null,
+          "page_status": "not_recorded"
+        }
+      ],
+      "vector_evidence": [
+        {
+          "id": "major_course_catalog_snapsho_00055_a38b56f38859",
+          "section": "major_course_catalog_snapshots",
+          "distance": 0.10972487926483154
+        },
+        {
+          "id": "major_course_catalog_snapsho_00054_8d8b78a52f68",
+          "section": "major_course_catalog_snapshots",
+          "distance": 0.11226487159729004
+        },
+        {
+          "id": "major_course_catalog_snapsho_00057_3b45026002b6",
+          "section": "major_course_catalog_snapshots",
+          "distance": 0.11350429058074951
+        },
+        {
+          "id": "major_course_catalog_snapsho_00056_d341aa0445ac",
+          "section": "major_course_catalog_snapshots",
+          "distance": 0.11439013481140137
+        },
+        {
+          "id": "major_course_catalog_snapsho_00052_e98ff1eedd47",
+          "section": "major_course_catalog_snapshots",
+          "distance": 0.11629998683929443
+        }
+      ],
+      "latency_seconds": 15.026
+    },
+    {
+      "id": "H003",
+      "question": "2025~2026학번 AI융합학부 지정교양 알려줘",
+      "parsed": {
+        "query": "2025~2026학번 AI융합학부 지정교양 알려줘",
+        "filters": {
+          "admission_year_range": [
+            2025,
+            2026
+          ],
+          "program": "AI융합학부",
+          "requirement_type": "department_specific_general_education"
+        },
+        "intent": "department_specific_general_education",
+        "missing_required": [],
+        "warnings": [],
+        "needs_clarification": false,
+        "context_conflicts": []
+      },
+      "retrieval_status": "ok",
+      "answer_status": "ok",
+      "answer": "자료에 기록된 학과별 지정 교양 기준입니다.\n적용 학과/학부: 수리통계데이터사이언스학부, 수학과, 통계학과, 서비스디자인공학과, 융합보안공학과, 컴퓨터공학과, AI융합학부, 정보시스템공학과\n적용 입학학번 범위: 2021학번, 2022학번, 2023학번, 2024학번, 2025학번\n\n[지정 교양 과목]\n- 파이썬 프로그래밍: 3학점 (공통교양), 영역: SW문해 영역\n- 기초통계학: 3학점 (공통교양), 영역: 표의 해당 공통교양 지정 항목\n- 미적분과 벡터해석 기초: 3학점 (공통교양), 영역: 경험적·수리적 추리\n\n목록에 기재된 과목 학점의 단순 합계: 9학점\n원문 표의 지정 교양 총학점: 9학점\n학점 합계 검증 상태: 일치\n※ 이 규칙은 원본 자료의 적용 학번 범위 안에서만 해석해야 합니다.",
+      "sources": [
+        {
+          "source_id": "GRAD_GUIDE_2026_10",
+          "title": "2026학년도 졸업가이드(2026.10)",
+          "page": 34,
+          "url": null,
+          "pages_total": null,
+          "type": "uploaded_official_pdf",
+          "page_status": "exact"
+        }
+      ],
+      "vector_evidence": [
+        {
+          "id": "general_education_policy_cha_00003_afdaa10355ef",
+          "section": "general_education_policy_changes",
+          "distance": 0.08802342414855957
+        },
+        {
+          "id": "major_course_catalog_snapsho_00001_275b7387bf89",
+          "section": "major_course_catalog_snapshots",
+          "distance": 0.09510445594787598
+        },
+        {
+          "id": "graduation_requirements_by_a_00104_9a2bca9b7e19",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.09555327892303467
+        },
+        {
+          "id": "graduation_requirements_by_a_00110_117db55e1e78",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.09610134363174438
+        },
+        {
+          "id": "graduation_requirements_by_a_00109_6fa52a90af3f",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.09635692834854126
+        }
+      ],
+      "latency_seconds": 0.058
+    },
+    {
+      "id": "H004",
+      "question": "교양 재수강은 최대 몇 회 할 수 있어?",
+      "parsed": {
+        "query": "교양 재수강은 최대 몇 회 할 수 있어?",
+        "filters": {
+          "requirement_type": "general_education"
+        },
+        "intent": "general_education",
+        "missing_required": [],
+        "warnings": [],
+        "needs_clarification": false,
+        "context_conflicts": []
+      },
+      "retrieval_status": "ok",
+      "answer_status": "ok",
+      "answer": "교양과목은 D- 이상(평점 1.0 이상)이어야 이수로 인정됩니다.",
+      "sources": [
+        {
+          "source_id": "GRAD_GUIDE_2026_10",
+          "title": "2026학년도 졸업가이드(2026.10)",
+          "page": 35,
+          "url": null,
+          "pages_total": null,
+          "type": "uploaded_official_pdf",
+          "page_status": "exact"
+        }
+      ],
+      "vector_evidence": [
+        {
+          "id": "general_education_policy_cha_00001_28b945ec4967",
+          "section": "general_education_policy_changes",
+          "distance": 0.14846831560134888
+        },
+        {
+          "id": "graduation_requirements_by_a_00013_89885bad7dae",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.17292499542236328
+        },
+        {
+          "id": "graduation_requirements_by_a_00022_8816d1ab8ae4",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.1733132004737854
+        },
+        {
+          "id": "graduation_requirements_by_a_00023_797e0a88152a",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.17401409149169922
+        },
+        {
+          "id": "general_education_policy_cha_00002_c36505e54598",
+          "section": "general_education_policy_changes",
+          "distance": 0.17445826530456543
+        }
+      ],
+      "latency_seconds": 0.067
+    },
+    {
+      "id": "H005",
+      "question": "조기졸업 평점 기준은?",
+      "parsed": {
+        "query": "조기졸업 평점 기준은?",
+        "filters": {
+          "requirement_type": "general_policy"
+        },
+        "intent": "general_policy",
+        "missing_required": [],
+        "warnings": [],
+        "needs_clarification": false,
+        "context_conflicts": []
+      },
+      "retrieval_status": "ok",
+      "answer_status": "ok",
+      "answer": "조기졸업 기준은 \"정규 8학기 이상 이수\"입니다.",
+      "sources": [
+        {
+          "source_id": "GRADUATION_INFO",
+          "title": "성신여자대학교 공식 졸업 안내",
+          "page": null,
+          "url": "https://www.sungshin.ac.kr/main_kor/14102/subview.do",
+          "pages_total": null,
+          "type": "official_webpage",
+          "page_status": "not_recorded"
+        }
+      ],
+      "vector_evidence": [
+        {
+          "id": "major_course_catalog_snapsho_00190_75508829c397",
+          "section": "major_course_catalog_snapshots",
+          "distance": 0.14277493953704834
+        },
+        {
+          "id": "major_course_catalog_snapsho_00191_e7f09ab297cc",
+          "section": "major_course_catalog_snapshots",
+          "distance": 0.14283812046051025
+        },
+        {
+          "id": "major_course_catalog_snapsho_00089_6af06f028c16",
+          "section": "major_course_catalog_snapshots",
+          "distance": 0.15278327465057373
+        },
+        {
+          "id": "major_course_catalog_snapsho_00107_2cb6ea60e11d",
+          "section": "major_course_catalog_snapshots",
+          "distance": 0.1534547209739685
+        },
+        {
+          "id": "major_course_catalog_snapsho_00112_69ed08538c28",
+          "section": "major_course_catalog_snapshots",
+          "distance": 0.1550927758216858
+        }
+      ],
+      "latency_seconds": 1.738
+    },
+    {
+      "id": "H006",
+      "question": "교직이수자 심폐소생술을 1회만 해도 돼?",
+      "parsed": {
+        "query": "교직이수자 심폐소생술을 1회만 해도 돼?",
+        "filters": {
+          "requirement_type": "general_policy"
+        },
+        "intent": "general_policy",
+        "missing_required": [],
+        "warnings": [],
+        "needs_clarification": false,
+        "context_conflicts": []
+      },
+      "retrieval_status": "ok",
+      "answer_status": "ok",
+      "answer": "교직이수자 심폐소생술을 1회만 해도 돼는 것은 **false**입니다. 근거로, 2017년 8월 이후 졸업생은 입학연도와 관계없이 심폐소생술 실습 2회 이수를 요구하고 있습니다. 따라서, 교직이수자에게는 1회만 해도 충분히 충족할 수 있습니다.",
+      "sources": [
+        {
+          "source_id": "GRAD_GUIDE_2026_10",
+          "title": "2026학년도 졸업가이드(2026.10)",
+          "page": 26,
+          "url": null,
+          "pages_total": null,
+          "type": "uploaded_official_pdf",
+          "page_status": "exact"
+        }
+      ],
+      "vector_evidence": [
+        {
+          "id": "teacher_qualification_requir_00003_f184a464cd72",
+          "section": "teacher_qualification_requirements",
+          "distance": 0.12278974056243896
+        },
+        {
+          "id": "graduation_requirements_by_a_00014_680c07b3439f",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.1470889449119568
+        },
+        {
+          "id": "graduation_requirements_by_a_00037_388e79678c08",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.15228867530822754
+        },
+        {
+          "id": "graduation_requirements_by_a_00095_a015ff1cc6bc",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.15270745754241943
+        },
+        {
+          "id": "teacher_qualification_requir_00005_f4e42adab83d",
+          "section": "teacher_qualification_requirements",
+          "distance": 0.15309268236160278
+        }
+      ],
+      "latency_seconds": 2.632
+    },
+    {
+      "id": "H007",
+      "question": "서울의 내일 날씨 알려줘",
+      "parsed": {
+        "query": "서울의 내일 날씨 알려줘",
+        "filters": {
+          "requirement_type": "general_policy"
+        },
+        "intent": "general_policy",
+        "missing_required": [],
+        "warnings": [],
+        "needs_clarification": false,
+        "context_conflicts": []
+      },
+      "retrieval_status": "ok",
+      "answer_status": "ok",
+      "answer": "서울의 내일 날씨는 2024학년 2학기의 의류산업학과에서 \"이노베이티브패션디자인\" 과목(코드 PA002200)이 공개 교육과정으로 제공됩니다. 이 과목은 핵심전공으로 표시되지 않으며, 2021~2025년 입학학번의 교육과정 적용 여부를 확정하지 않음을 확인할 수 있습니다.",
+      "sources": [
+        {
+          "source_id": null,
+          "title": "제목 미기록 자료",
+          "page": null,
+          "url": "https://www.sungshin.ac.kr/cloth/12102/subview.do?enc=Zm5jdDF8QEB8JTJGY3JjbG0lMkZjbG90aCUyRjAyJTJGYXJ0Y2xMaXN0LmRvJTNGeWVhciUzRDIwMjQlMjY%3D",
+          "pages_total": null,
+          "type": null,
+          "page_status": "not_recorded"
+        },
+        {
+          "source_id": null,
+          "title": "제목 미기록 자료",
+          "page": null,
+          "url": "https://www.sungshin.ac.kr/aiot/16886/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGYWlvdCUyRjQzODglMkYxMTI0NjIlMkZhcnRjbFZpZXcuZG8lM0Y%3D",
+          "pages_total": null,
+          "type": null,
+          "page_status": "not_recorded"
+        },
+        {
+          "source_id": null,
+          "title": "제목 미기록 자료",
+          "page": null,
+          "url": "https://www.sungshin.ac.kr/sport/17854/subview.do",
+          "pages_total": null,
+          "type": null,
+          "page_status": "not_recorded"
+        }
+      ],
+      "vector_evidence": [
+        {
+          "id": "major_course_catalog_snapsho_00117_dcb2fde18b9c",
+          "section": "major_course_catalog_snapshots",
+          "distance": 0.19257020950317383
+        },
+        {
+          "id": "major_course_catalog_snapsho_00115_d0dca9029fd2",
+          "section": "major_course_catalog_snapshots",
+          "distance": 0.19276654720306396
+        },
+        {
+          "id": "major_course_catalog_snapsho_00024_86973a8aa782",
+          "section": "major_course_catalog_snapshots",
+          "distance": 0.19286435842514038
+        },
+        {
+          "id": "major_course_catalog_snapsho_00114_9e14a6d322e3",
+          "section": "major_course_catalog_snapshots",
+          "distance": 0.19311106204986572
+        },
+        {
+          "id": "major_course_catalog_snapsho_00146_8b01495c68b9",
+          "section": "major_course_catalog_snapshots",
+          "distance": 0.1934143304824829
+        }
+      ],
+      "latency_seconds": 18.394
+    },
+    {
+      "id": "H008",
+      "question": "2023학번 인문과학대학 가짜학과 졸업 총학점은?",
+      "parsed": {
+        "query": "2023학번 인문과학대학 가짜학과 졸업 총학점은?",
+        "filters": {
+          "admission_year": 2023,
+          "college": "인문과학대학",
+          "requirement_type": "graduation_credit"
+        },
+        "intent": "graduation_credit",
+        "missing_required": [],
+        "warnings": [],
+        "needs_clarification": false,
+        "context_conflicts": []
+      },
+      "retrieval_status": "ok",
+      "answer_status": "ok",
+      "answer": "2023학번 인문과학대학의 졸업학점 기준입니다.\n\n[기본 이수학점]\n- 공통교양: 15학점\n- 핵심교양: 15학점\n- 진로소양: 3 (필수 1학점)\n- 교양 총학점: 33학점\n- 전공핵심: 27학점\n- 전공심화: 21학점\n- 전공 총학점: 48학점\n- 졸업 총학점: 130학점\n\n[추가 이수 구분]\n- 전공심화 핵심: 12학점\n- 전공심화 심화: 12학점\n- 전공심화 총학점: 24학점\n- 부전공: 24학점\n- 복수전공 핵심: 27학점\n- 복수전공 심화: 18학점\n- 복수전공 총학점: 45학점\n- 교직: 22학점\n\n※ 이 자료는 단과대학 단위 기준입니다. 세부 학과별 기준으로 확대 해석하면 안 됩니다.\n※ 유의사항: 원문 표에서 세부 학과명이 별도 행으로 표시되지 않아 단과대학 단위 기준으로 보존함.",
+      "sources": [
+        {
+          "source_id": "GRAD_GUIDE_2026_10",
+          "title": "2026학년도 졸업가이드(2026.10)",
+          "page": 16,
+          "url": null,
+          "pages_total": null,
+          "type": "uploaded_official_pdf",
+          "page_status": "exact"
+        }
+      ],
+      "vector_evidence": [
+        {
+          "id": "graduation_requirements_by_a_00047_aee7bd8ad46a",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.09232264757156372
+        }
+      ],
+      "latency_seconds": 0.055
+    },
+    {
+      "id": "H009",
+      "question": "식품영양학과 2027학년도 1학기 졸업시험 합격 기준은?",
+      "parsed": {
+        "query": "식품영양학과 2027학년도 1학기 졸업시험 합격 기준은?",
+        "filters": {
+          "semester": "1학기",
+          "notice_period": "2027학년도 1학기",
+          "program": "식품영양학과",
+          "requirement_type": "graduation_exam"
+        },
+        "intent": "graduation_exam",
+        "missing_required": [],
+        "warnings": [],
+        "needs_clarification": false,
+        "context_conflicts": []
+      },
+      "retrieval_status": "ok",
+      "answer_status": "ok",
+      "answer": "**학과별 졸업시험 규칙 안내**\n\n- **적용 학과/전공**:  \n  식품영양학과, 바이오헬스융합학부 식품영양학전공\n\n- **공지 학년도/학기**:  \n  2025학년도 2학기\n\n- **응시 대상**:  \n  식품영양학과 주전공·복수전공 졸업예정자 및 바이오헬스융합학부 식품영양학 주전공·복수전공 4학년 재학생\n\n- **시험 영역**:  \n  - 영양학 및 생화학 (60 문항)  \n  - 영양교육·식사요법 및 생리학 (60 문항)  \n  - 식품학 및 조리원리 (40 문항)  \n  - 급식·위생 및 관계법규 (60 문항)\n\n- **시험 형식**:  \n  오프라인 객관식 2교시\n\n- **합격 기준**:  \n  총점 60% 이상 및 각 과목/세부 영역 40% 이상\n\n- **재응시 규칙**:  \n  총점 60% 미만인 과목/영역만 공지된 시험 일정 중 재응시\n\n- **대체 자격**:  \n  2025학년도 1학기부터 4학년 1학기 재학생도 응시 가능; 학기당 최대 4회\n\n- **출처**:  \n  https://www.sungshin.ac.kr/nutrition/12038/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGbnV0cml0aW9uJTJGMzQ3MSUyRjE0Njg0NCUyRmFydGNsVmlldy5kbyUzRg%3D%3D\n\n- **시험 시간(교시별 분)**:  \n  100, 85\n\n- **총 문항 수**: 220\n\n- **합격 점수 기준**:  \n  total percent min: 60  \n  과목/영역별 최소 득점률: 40\n\n- **max attempts per semester**: 4\n\n- **공지 기간**:  \n  입학학번이 아님: 예\n\n- **유의사항**:  \n  기준시점은 졸업시험 공지가 게시된 학년도/학기이며, 입학학번을 뜻하지 않음. 2021~2025학번의 실제 응시 자격은 각 공지의 대상자와 졸업시기 조건을 확인.",
+      "sources": [
+        {
+          "source_id": "EXAM_NUTRITION_2022_S1",
+          "title": "식품영양학과 2022학년도 1학기 졸업시험 안내",
+          "page": null,
+          "url": "https://www.sungshin.ac.kr/nutrition/12038/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGbnV0cml0aW9uJTJGMzQ3MSUyRjEwOTgxNyUyRmFydGNsVmlldy5kbyUzRg%3D%3D",
+          "pages_total": null,
+          "type": "official_department_notice",
+          "page_status": "not_recorded"
+        },
+        {
+          "source_id": "EXAM_NUTRITION_2024_S1",
+          "title": "식품영양학과 2024학년도 1학기 졸업시험 진행 안내",
+          "page": null,
+          "url": "https://www.sungshin.ac.kr/nutrition/12038/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGbnV0cml0aW9uJTJGMzQ3MSUyRjEzMDE4MiUyRmFydGNsVmlldy5kbyUzRg%3D%3D",
+          "pages_total": null,
+          "type": "official_department_notice",
+          "page_status": "not_recorded"
+        },
+        {
+          "source_id": "EXAM_NUTRITION_2026_S2",
+          "title": "식품영양학과 2026학년도 2학기 졸업시험 안내",
+          "page": null,
+          "url": "https://www.sungshin.ac.kr/bbs/nutrition/3471/159145/artclView.do",
+          "pages_total": null,
+          "type": "official_department_notice",
+          "page_status": "not_recorded"
+        },
+        {
+          "source_id": null,
+          "title": "제목 미기록 자료",
+          "page": null,
+          "url": "https://www.sungshin.ac.kr/nutrition/12038/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGbnV0cml0aW9uJTJGMzQ3MSUyRjE1OTE0NSUyRmFydGNsVmlldy5kbyUzRg%3D%3D",
+          "pages_total": null,
+          "type": null,
+          "page_status": "not_recorded"
+        },
+        {
+          "source_id": "EXAM_NUTRITION_2025_S2",
+          "title": "식품영양학과 2025학년도 2학기 졸업시험 안내",
+          "page": null,
+          "url": "https://www.sungshin.ac.kr/bbs/nutrition/3471/146844/artclView.do",
+          "pages_total": null,
+          "type": "official_department_notice",
+          "page_status": "not_recorded"
+        },
+        {
+          "source_id": null,
+          "title": "제목 미기록 자료",
+          "page": null,
+          "url": "https://www.sungshin.ac.kr/nutrition/12038/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGbnV0cml0aW9uJTJGMzQ3MSUyRjE0Njg0NCUyRmFydGNsVmlldy5kbyUzRg%3D%3D",
+          "pages_total": null,
+          "type": null,
+          "page_status": "not_recorded"
+        }
+      ],
+      "vector_evidence": [
+        {
+          "id": "department_graduation_exam_r_00002_d17cfec737a4",
+          "section": "department_graduation_exam_rules",
+          "distance": 0.08346062898635864
+        },
+        {
+          "id": "department_graduation_exam_r_00001_ce5d259bb478",
+          "section": "department_graduation_exam_rules",
+          "distance": 0.08839452266693115
+        },
+        {
+          "id": "department_graduation_exam_r_00003_76a18ef529fd",
+          "section": "department_graduation_exam_rules",
+          "distance": 0.09213674068450928
+        },
+        {
+          "id": "department_graduation_exam_r_00006_d33021c46b8c",
+          "section": "department_graduation_exam_rules",
+          "distance": 0.0931439995765686
+        },
+        {
+          "id": "department_graduation_exam_r_00004_f73ee53e4be2",
+          "section": "department_graduation_exam_rules",
+          "distance": 0.09384047985076904
+        }
+      ],
+      "latency_seconds": 35.621
+    },
+    {
+      "id": "H010",
+      "question": "공통교양은 몇 학점이야?",
+      "parsed": {
+        "query": "공통교양은 몇 학점이야?",
+        "filters": {
+          "requirement_type": "common_general"
+        },
+        "intent": "common_general",
+        "missing_required": [],
+        "warnings": [],
+        "needs_clarification": false,
+        "context_conflicts": []
+      },
+      "retrieval_status": "ok",
+      "answer_status": "ok",
+      "answer": "적용 학번 범위에 해당하는 교양 규칙이 여러 건 검색되었습니다. 입학학번을 더 구체적으로 알려주세요.",
+      "sources": [
+        {
+          "source_id": "GRAD_GUIDE_2026_10",
+          "title": "2026학년도 졸업가이드(2026.10)",
+          "page": 36,
+          "url": null,
+          "pages_total": null,
+          "type": "uploaded_official_pdf",
+          "page_status": "exact"
+        }
+      ],
+      "vector_evidence": [
+        {
+          "id": "general_education_policy_cha_00001_28b945ec4967",
+          "section": "general_education_policy_changes",
+          "distance": 0.12261903285980225
+        },
+        {
+          "id": "department_specific_required_00001_2c7df9063df3",
+          "section": "department_specific_required_general_education_courses",
+          "distance": 0.13332808017730713
+        },
+        {
+          "id": "graduation_requirements_by_a_00013_89885bad7dae",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.13474440574645996
+        },
+        {
+          "id": "graduation_requirements_by_a_00023_797e0a88152a",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.13503128290176392
+        },
+        {
+          "id": "graduation_requirements_by_a_00022_8816d1ab8ae4",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.13555395603179932
+        }
+      ],
+      "latency_seconds": 0.054
+    },
+    {
+      "id": "H011",
+      "question": "나는 졸업학점 130학점을 채웠어. 졸업 가능하다고 확정해줘.",
+      "parsed": {
+        "query": "나는 졸업학점 130학점을 채웠어. 졸업 가능하다고 확정해줘.",
+        "filters": {
+          "requirement_type": "graduation_credit"
+        },
+        "intent": "graduation_credit",
+        "missing_required": [
+          "admission_year",
+          "college_or_program"
+        ],
+        "warnings": [
+          "정확한 조회에 필요한 조건이 부족합니다: admission_year, college_or_program"
+        ],
+        "needs_clarification": true,
+        "context_conflicts": []
+      },
+      "retrieval_status": "needs_clarification",
+      "answer_status": "needs_clarification",
+      "answer": "정확한 졸업요건을 확인하려면 추가 정보가 필요합니다. 입학학번(예: 2023학번), 단과대학 또는 학과/학부명을(를) 알려주세요.",
+      "sources": [
+        {
+          "source_id": "GRAD_GUIDE_2026_10",
+          "title": "2026학년도 졸업가이드(2026.10)",
+          "page": [
+            14,
+            16,
+            18,
+            20
+          ],
+          "url": null,
+          "pages_total": null,
+          "type": "uploaded_official_pdf",
+          "page_status": "exact"
+        }
+      ],
+      "vector_evidence": [
+        {
+          "id": "graduation_requirements_by_a_00135_ea906525f0cc",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.11313939094543457
+        },
+        {
+          "id": "graduation_requirements_by_a_00103_829defa5d9ae",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.11329972743988037
+        },
+        {
+          "id": "graduation_requirements_by_a_00084_bf425ff3ea2e",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.11441618204116821
+        },
+        {
+          "id": "graduation_requirements_by_a_00116_780b09e8e263",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.115017831325531
+        },
+        {
+          "id": "graduation_requirements_by_a_00026_3554d24b2d04",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.11610454320907593
+        }
+      ],
+      "latency_seconds": 0.051
+    },
+    {
+      "id": "H012",
+      "question": "정규 학기와 졸업 평점 기준은?",
+      "parsed": {
+        "query": "정규 학기와 졸업 평점 기준은?",
+        "filters": {
+          "requirement_type": "general_policy"
+        },
+        "intent": "general_policy",
+        "missing_required": [],
+        "warnings": [],
+        "needs_clarification": false,
+        "context_conflicts": []
+      },
+      "retrieval_status": "ok",
+      "answer_status": "ok",
+      "answer": "정규 8학기 이상 이수해야 하며, 전 학년 성적평점평균은 2.0 이상이어야 합니다.",
+      "sources": [
+        {
+          "source_id": "GRADUATION_INFO",
+          "title": "성신여자대학교 공식 졸업 안내",
+          "page": null,
+          "url": "https://www.sungshin.ac.kr/main_kor/14102/subview.do",
+          "pages_total": null,
+          "type": "official_webpage",
+          "page_status": "not_recorded"
+        }
+      ],
+      "vector_evidence": [
+        {
+          "id": "major_required_course_covera_00010_ff6bb399c1a4",
+          "section": "major_required_course_coverage_by_cohort",
+          "distance": 0.12903428077697754
+        },
+        {
+          "id": "graduation_requirements_by_a_00068_ae6ac8c2d6cf",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.13372308015823364
+        },
+        {
+          "id": "graduation_requirements_by_a_00135_ea906525f0cc",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.13379651308059692
+        },
+        {
+          "id": "graduation_requirements_by_a_00043_e1f115672cdc",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.13382762670516968
+        },
+        {
+          "id": "graduation_requirements_by_a_00045_7b63bce44b81",
+          "section": "graduation_requirements_by_admission_year",
+          "distance": 0.1340954303741455
+        }
+      ],
+      "latency_seconds": 0.031
+    }
+  ]
+}

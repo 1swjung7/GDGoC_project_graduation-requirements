@@ -205,7 +205,7 @@
       "test_id": "Q014",
       "question": "교양 과목은 몇 점 이상 받아야 이수로 인정돼?",
       "status": "ok",
-      "structured_match_count": 7,
+      "structured_match_count": 5,
       "source_count": 1,
       "checks": {
         "filters": true,

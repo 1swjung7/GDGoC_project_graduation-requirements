@@ -158,16 +158,16 @@ class ApiTests(unittest.TestCase):
         return {
             "parsed": {"intent": "general_policy", "query": "규정을 설명해줘", "filters": {}},
             "status": "ok", "structured_matches": [], "missing_required": [],
-            "vector_evidence": [{"text": "검색된 규정 근거", "metadata": {"source_titles": "규정", "source_pages": 12}}],
+            "vector_evidence": [{"text": "검색된 규정 근거", "metadata": {"section": "global_graduation_conditions", "source_titles": "규정", "source_pages": 12}}],
         }
 
     def test_generation_calls_configured_ollama_and_returns_answer(self):
-        upstream = io.BytesIO(json.dumps({"message": {"content": "근거 기반 생성 답변"}}).encode())
+        upstream = io.BytesIO(json.dumps({"message": {"content": '{"evidence_ids":["E1"]}'}}).encode())
         with patch.object(self.engine.retriever, "retrieve", return_value=self.generated_retrieval()), \
                 patch("rag.urllib.request.urlopen", return_value=upstream) as transport:
             response = self.ask(question="규정을 설명해줘")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["answer"], "근거 기반 생성 답변")
+        self.assertIn("검색된 규정 근거", response.json()["answer"])
         self.assertEqual(response.json()["sources"][0]["page"], 12)
         request = transport.call_args.args[0]
         self.assertEqual(request.full_url, "http://model-server:11434/api/chat")
@@ -205,13 +205,14 @@ class ApiTests(unittest.TestCase):
     def test_full_vector_pipeline_connects_retrieval_to_generation(self):
         with TestClient(create_app(Settings(use_vector=True))) as client:
             engine = client.app.state.engine
-            upstream = io.BytesIO(json.dumps({"message": {"content": "벡터 근거 기반 답변"}}).encode())
+            upstream = io.BytesIO(json.dumps({"message": {"content": '{"evidence_ids":["E1"]}'}}).encode())
             with patch.object(engine, "vector_ready", return_value=True), \
+                    patch.dict(engine.retriever.raw, {"global_graduation_conditions": []}), \
                     patch.object(engine.retriever, "_vector_search", return_value=self.generated_retrieval()["vector_evidence"]) as vector, \
                     patch("rag.urllib.request.urlopen", return_value=upstream):
                 response = client.post("/chat", json={"question": "학사 규정을 설명해줘"})
             self.assertEqual(response.status_code, 200, response.text)
-            self.assertEqual(response.json()["answer"], "벡터 근거 기반 답변")
+            self.assertIn("검색된 규정 근거", response.json()["answer"])
             vector.assert_called_once()
             self.assertEqual(response.json()["sources"][0]["page"], 12)
 
