@@ -18,6 +18,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from retriever import GraduationRetriever  # noqa: E402
+from query_parser import is_cpr_query, is_registration_query, registration_types  # noqa: E402
 from source_formatter import SourceFormatter  # noqa: E402
 
 DEFAULT_MODEL = "qwen3:0.6b"
@@ -224,6 +225,26 @@ def render_global_policy_answer(retrieval: dict[str, Any]) -> str | None:
     return None
 
 
+def render_registration_answer(retrieval: dict[str, Any]) -> str:
+    query = (retrieval.get("parsed") or {}).get("query", "")
+    items = _matches(retrieval, "graduation_registration_options")
+    by_type = {_record(item).get("type"): _record(item) for item in items}
+    lines = []
+    for option in sorted(registration_types(query)):
+        record = by_type.get(option)
+        if record is None:
+            lines.append(f"- {option}: 제공된 자료에서 확인되지 않습니다.")
+            continue
+        lines.append(f"- {option}: {record.get('course_registration') or '수강신청 기준은 자료에서 확인되지 않습니다.'}")
+        for field, label in [("eligible_when", "신청 조건"), ("duration", "유예 기간"),
+                             ("student_status", "학적 상태"), ("tuition", "등록금"), ("thesis", "논문·인증")]:
+            if _present(record.get(field)):
+                lines.append(f"  {label}: {record[field]}")
+        if option == "학사학위취득 유예" and not _present(record.get("duration")):
+            lines.append("  유예 기간: 제공된 자료에서 확인되지 않습니다.")
+    return "\n".join(lines)
+
+
 def render_exam_answer(item: dict[str, Any]) -> str:
     rec = _record(item)
     period = rec.get("period") or "공지 학기 미기록"
@@ -303,7 +324,11 @@ def _relevant_retrieval_for_sources(retrieval: dict[str, Any]) -> dict[str, Any]
         "general_education": {"course_pass_threshold", "global_graduation_conditions"},
         "interdisciplinary_major": {"interdisciplinary_major_credit_requirements"},
     }
-    if intent == "general_policy":
+    if intent == "general_policy" and is_registration_query(query):
+        allowed = {"graduation_registration_options"}
+    elif intent == "general_policy" and is_cpr_query(query):
+        allowed = {"teacher_qualification_requirements"}
+    elif intent == "general_policy":
         if any(term in query for term in ["총학점만", "학점만", "영역별", "세부 이수"]):
             allowed = {"required_category_credit_check"}
         elif "평점" in query or "학기" in query:
@@ -317,8 +342,15 @@ def _relevant_retrieval_for_sources(retrieval: dict[str, Any]) -> dict[str, Any]
     else:
         allowed = mapping.get(intent, set())
     selected = [x for x in matches if x.get("record_type") in allowed]
+    if is_registration_query(query):
+        selected = [x for x in selected if _record(x).get("type") in registration_types(query)]
+    elif is_cpr_query(query):
+        selected = [x for x in selected if is_cpr_query(_record(x).get("rule", ""))]
+    vector_evidence = retrieval.get("vector_evidence") or []
+    if is_registration_query(query) or is_cpr_query(query):
+        vector_evidence = [x for x in vector_evidence if (x.get("metadata") or {}).get("section") in allowed]
     # Exact structured evidence is the citation authority for these intents.
-    return {**retrieval, "structured_matches": selected, "vector_evidence": [] if selected else (retrieval.get("vector_evidence") or [])}
+    return {**retrieval, "structured_matches": selected, "vector_evidence": [] if selected else vector_evidence}
 
 
 def _structured_response(retrieval: dict[str, Any]) -> str | None:
@@ -349,6 +381,8 @@ def _structured_response(retrieval: dict[str, Any]) -> str | None:
             return "적용 학번 범위에 해당하는 교양 규칙이 여러 건 검색되었습니다. 입학학번을 더 구체적으로 알려주세요."
 
     if intent == "general_policy":
+        if is_registration_query(query):
+            return render_registration_answer(retrieval)
         direct = render_global_policy_answer(retrieval)
         if direct:
             return direct
@@ -516,7 +550,7 @@ def build_answer(query: str, retrieval: dict[str, Any], source_formatter: Source
     elif status in {"no_evidence"}:
         answer = "요청하신 조건에 해당하는 근거를 확보된 자료에서 확인하지 못했습니다. 다른 학번·학기·학과의 기준을 대신 적용하지 않았습니다."
     else:
-        answer = _structured_response(retrieval)
+        answer = _structured_response(_relevant_retrieval_for_sources(retrieval))
         if answer is None:
             context = _build_context(_relevant_retrieval_for_sources(retrieval))
             if not context.strip():

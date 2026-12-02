@@ -1,0 +1,133 @@
+{
+  "created_at_utc": "2026-12-02T09:44:39.392538+00:00",
+  "all_checks_passed": true,
+  "checks": {
+    "exact_chunk_ids": true,
+    "count_matches_manifest": true,
+    "dimension_matches_manifest": true,
+    "finite_vectors": true,
+    "normalized_vectors": true,
+    "build_inputs_unchanged": true,
+    "every_stored_source_url_preserved": true,
+    "three_reference_searches": true
+  },
+  "file_hash_checks": {
+    "data/processed/rag_chunks.jsonl": true,
+    "data/processed/structured_lookup.jsonl": true,
+    "data/raw/graduation_requirements_2021_2025.json": true,
+    "api.py": true,
+    "src/build_vector_db.py": true,
+    "src/source_formatter.py": true,
+    "src/preprocess.py": true,
+    "src/retriever.py": false,
+    "src/query_parser.py": false,
+    "src/rag.py": false
+  },
+  "build_provenance": {
+    "build_inputs_unchanged": true,
+    "all_build_files_unchanged": false,
+    "runtime_code_changes": [
+      "src/retriever.py",
+      "src/query_parser.py",
+      "src/rag.py"
+    ]
+  },
+  "shape": [
+    647,
+    384
+  ],
+  "source_url_chunk_count": 210,
+  "source_url_failures": [],
+  "search_cases": [
+    {
+      "question": "학사학위취득 유예는 최대 몇 회까지 가능해?",
+      "passed": true,
+      "expected_section": "graduation_registration_options",
+      "latency_seconds": 6.8989,
+      "top_k_sections": [
+        "graduation_registration_options",
+        "graduation_registration_options",
+        "graduation_registration_options"
+      ],
+      "evidence": [
+        {
+          "id": "graduation_registration_opti_00003_ca6ad54d6e9f",
+          "distance": 0.09165668487548828
+        },
+        {
+          "id": "graduation_registration_opti_00001_553760caf3fa",
+          "distance": 0.17196035385131836
+        },
+        {
+          "id": "graduation_registration_opti_00002_db1bb1ea2a25",
+          "distance": 0.17565637826919556
+        }
+      ]
+    },
+    {
+      "question": "학점등록과 논문·인증등록의 수강신청 가능 여부는 어떻게 달라?",
+      "passed": true,
+      "expected_section": "graduation_registration_options",
+      "latency_seconds": 0.0277,
+      "top_k_sections": [
+        "graduation_registration_options",
+        "graduation_registration_options",
+        "graduation_registration_options"
+      ],
+      "evidence": [
+        {
+          "id": "graduation_registration_opti_00002_db1bb1ea2a25",
+          "distance": 0.11459892988204956
+        },
+        {
+          "id": "graduation_registration_opti_00001_553760caf3fa",
+          "distance": 0.12407505512237549
+        },
+        {
+          "id": "graduation_registration_opti_00003_ca6ad54d6e9f",
+          "distance": 0.12777680158615112
+        }
+      ]
+    },
+    {
+      "question": "교직 이수자는 심폐소생술 실습을 몇 회 이수해야 해?",
+      "passed": true,
+      "expected_section": "teacher_qualification_requirements",
+      "latency_seconds": 0.0295,
+      "top_k_sections": [
+        "teacher_qualification_requirements",
+        "teacher_qualification_requirements",
+        "teacher_qualification_requirements",
+        "university_wide_thesis_and_exam_rules",
+        "university_wide_thesis_and_exam_rules"
+      ],
+      "evidence": [
+        {
+          "id": "teacher_qualification_requir_00003_f184a464cd72",
+          "distance": 0.09241867065429688
+        },
+        {
+          "id": "teacher_qualification_requir_00005_f4e42adab83d",
+          "distance": 0.13559287786483765
+        },
+        {
+          "id": "teacher_qualification_requir_00004_a240383602f8",
+          "distance": 0.14386755228042603
+        },
+        {
+          "id": "university_wide_thesis_and_e_00008_e19106ef4357",
+          "distance": 0.14512836933135986
+        },
+        {
+          "id": "university_wide_thesis_and_e_00009_46eb5600e460",
+          "distance": 0.14592772722244263
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "검색 예시 3개를 확인한 결과이며 포괄적 검색 정확도 평가는 아닙니다.",
+    "DB 생성 당시 해시는 변경하지 않습니다. 데이터·전처리·DB 생성 코드 변경은 실패로 처리하고, 조회·답변 코드 변경은 build_provenance에 별도 표시합니다.",
+    "Ollama 생성 답변은 별도 HTTP 검증에서 확인합니다."
+  ]
+}

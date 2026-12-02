@@ -39,7 +39,7 @@ def main() -> int:
 
     client = chromadb.PersistentClient(path=str(DB_PATH))
     try:
-        collection = client.get_collection(COLLECTION_NAME)
+        collection = client.get_collection(COLLECTION_NAME, embedding_function=None)
     except Exception:
         print("ChromaDB 컬렉션이 없습니다. 먼저 python src/build_vector_db.py --reset 을 실행하세요.")
         return 1
@@ -49,7 +49,15 @@ def main() -> int:
         print("벡터 DB에 저장된 청크가 없습니다.")
         return 1
 
-    model = SentenceTransformer(MODEL_NAME, device="cpu")
+    manifest_path = DB_PATH / "build_manifest.json"
+    if manifest_path.exists():
+        import json
+        embedding = json.loads(manifest_path.read_text(encoding="utf-8")).get("embedding", {})
+        if embedding.get("model", MODEL_NAME) != MODEL_NAME:
+            raise ValueError("벡터 DB 생성 모델과 검색 모델이 다릅니다.")
+    else:
+        embedding = {}
+    model = SentenceTransformer(MODEL_NAME, device="cpu", revision=embedding.get("revision"))
     query_embedding = model.encode(
         [f"query: {args.query}"],
         convert_to_numpy=True,

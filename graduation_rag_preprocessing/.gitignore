@@ -5,3 +5,6 @@ __pycache__/
 .env
 vector_db/
 *:Zone.Identifier
+.cache/
+.runtime/
+artifacts/

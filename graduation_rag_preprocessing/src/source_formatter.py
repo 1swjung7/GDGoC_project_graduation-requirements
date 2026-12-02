@@ -37,6 +37,25 @@ def _pages(value: Any) -> list[Any]:
     return result
 
 
+def _metadata_values(value: Any) -> list[Any]:
+    """Read native lists, JSON-encoded lists and preprocessing's pipe fields."""
+    if value in (None, "", [], {}):
+        return []
+    if isinstance(value, (list, tuple)):
+        return [item for item in value if item not in (None, "")]
+    if isinstance(value, str):
+        if value.lstrip().startswith("["):
+            try:
+                decoded = json.loads(value)
+            except json.JSONDecodeError:
+                pass
+            else:
+                if isinstance(decoded, list):
+                    return _metadata_values(decoded)
+        return [item.strip() for item in value.split("|") if item.strip()]
+    return [value]
+
+
 class SourceFormatter:
     def __init__(self, project_root: Path | None = None):
         self.root = project_root or PROJECT_ROOT
@@ -144,21 +163,51 @@ class SourceFormatter:
                     self._merge_source(sources, fallback)
 
         for item in retrieval.get("vector_evidence") or []:
-            metadata = item.get("metadata") or {}
-            titles = metadata.get("source_titles")
-            pages = metadata.get("source_pages")
-            if isinstance(titles, list):
-                title_list = titles
-            elif titles:
-                title_list = [x.strip() for x in str(titles).split("|" if "|" in str(titles) else ";") if x.strip()]
-            else:
-                title_list = []
-            page_list = pages if isinstance(pages, list) else [pages] * len(title_list)
-            for i, title in enumerate(title_list):
-                page = page_list[i] if i < len(page_list) else None
-                resolved = self.resolve(None, {"document": title, "page": page})
-                if resolved:
-                    self._merge_source(sources, resolved)
+            for source in self._vector_sources(item.get("metadata") or {}):
+                self._merge_source(sources, source)
+        return sources
+
+    def _vector_sources(self, metadata: dict[str, Any]) -> list[dict[str, Any]]:
+        ids = _metadata_values(metadata.get("source_ids"))
+        titles = _metadata_values(metadata.get("source_titles"))
+        urls = _metadata_values(metadata.get("source_urls"))
+        pages = _metadata_values(metadata.get("source_pages"))
+        sources: list[dict[str, Any]] = []
+
+        for source_id in ids:
+            # Registry identity is authoritative; flattened fields need not align.
+            direct = {"document": titles[0]} if len(ids) == len(titles) == 1 and str(source_id) not in self.source_registry else {}
+            resolved = self.resolve(str(source_id), direct)
+            if resolved:
+                self._merge_source(sources, resolved)
+        for title in titles:
+            if any(source["title"] == title for source in sources):
+                continue
+            matches = [source_id for source_id, source in self.source_registry.items() if source.get("title") == title]
+            resolved = self.resolve(matches[0] if len(matches) == 1 else None, {"document": title})
+            if resolved:
+                self._merge_source(sources, resolved)
+
+        # A single title/ID and URL are unambiguous. Keep standalone URLs too,
+        # including chunks with no title at all. Never guess a URL/title pairing
+        # across multiple independently flattened fields.
+        if len(sources) == len(urls) == 1 and not sources[0].get("url"):
+            sources[0]["url"] = urls[0]
+        for url in urls:
+            if any(source.get("url") == url for source in sources):
+                continue
+            matches = [source_id for source_id, source in self.source_registry.items() if source.get("url") == url]
+            resolved = self.resolve(matches[0] if len(matches) == 1 else None, {"url": url})
+            if resolved:
+                self._merge_source(sources, resolved)
+
+        if len(sources) == 1 and pages:
+            # With several documents, deduplicated page metadata cannot tell
+            # which page belongs to which document; leave page unknown then.
+            normalized = [int(page) if isinstance(page, str) and page.isdigit() else page for page in pages]
+            unique = _pages(normalized)
+            sources[0]["page"] = unique[0] if len(unique) == 1 else unique
+            sources[0]["page_status"] = "exact"
         return sources
 
     @staticmethod

@@ -3,6 +3,9 @@
 Spring `backend` 브랜치의 `ChatRequest`, `AiServerResponseDto`, `ChatSourceDto`에 맞춘 HTTP API입니다.
 기존 `app.py`는 Streamlit UI이며, 새 서버의 진입점은 `api.py`입니다.
 
+전체 RAG용 로컬 환경은 `.venv-rag`, 검색 DB는 `vector_db/`, 모델 캐시는 `.cache/`와 `.runtime/`을 사용합니다.
+환경·DB·모델·압축본은 Git 추적 대상에서 제외됩니다. 이번 로컬 작업의 검증 결과와 남은 협의 사항은 `docs/LOCAL_AI_PROGRESS.md`에 기록합니다.
+
 ```text
 프론트 → Spring POST /api/chat → Python POST /chat → Retriever → 답변 생성
 ```
@@ -98,6 +101,10 @@ curl -X POST http://127.0.0.1:8000/chat \
 
 `RAG_USE_VECTOR=false`는 벡터 검색만 생략합니다. 정확한 학점 조회 등은 Ollama 없이 응답하지만, 일부 설명형 질문은 구조화 근거를 사용해 Ollama를 호출할 수 있습니다.
 
+학점등록·논문/인증등록·학사학위취득 유예 질문은 원본 JSON의 신청 조건·수강신청 여부·유예 기간을 직접 반환합니다.
+`졸업 유예`, `논문등록`, 띄어 쓴 등록 명칭도 처리하며, 비교 질문은 요청한 등록 방식별 값을 함께 안내합니다.
+원본에 없는 방식이나 기간은 임의 생성하지 않습니다. 심폐소생술 질문은 해당 교직 규정만 Ollama 근거와 출처로 사용합니다.
+
 전체 RAG 실행에는 다음 준비가 필요합니다.
 
 1. `requirements-rag.txt` 설치. 기존 ChromaDB·임베딩 환경과 호환되는 Python/라이브러리 버전을 사용합니다.
@@ -106,9 +113,27 @@ curl -X POST http://127.0.0.1:8000/chat \
 4. Ollama 실행 및 `ollama pull qwen3:0.6b`로 모델 준비.
 5. `RAG_USE_VECTOR=true`로 서버 재시작.
 
+GitHub에는 `vector_db/`와 DB 압축본을 포함하지 않습니다. DB는 전처리 데이터와 모델에서 재생성되는 바이너리이며, 실행 중인 DB 파일을 Git으로 공유하지 않습니다.
+새 환경에서는 아래처럼 생성하거나, 별도로 전달받은 압축본의 `vector_db/`를 프로젝트 폴더에 복원합니다. 복원할 때는 API 등 DB 사용 프로세스를 종료합니다.
+
+```bash
+# 설치된 전체 RAG 환경에서 최초 1회 생성 (이미 저장소에 있는 전처리 청크 사용)
+python src/build_vector_db.py
+```
+
 새 DB를 처음 만들 때는 `src/build_vector_db.py`의 사용법을 확인하세요. 기존 DB가 있다면 보존하며, `--reset`으로 임의 초기화하지 않습니다.
 서버는 시작할 때 구조화 데이터를 로드하고, 임베딩 모델은 첫 벡터 검색 때 로드합니다.
 기본 벡터 모드에서 DB·검색 패키지가 없으면 `/chat`은 HTTP 503을 반환합니다. 자동으로 검색 모드를 바꾸지 않습니다.
+
+검증한 환경은 Linux/WSL, Python 3.12.15이며 패키지 버전은 `requirements-runtime.lock.txt`에 기록했습니다.
+이 목록의 `torch==2.15.0+cpu`는 PyTorch CPU 패키지 인덱스가 필요합니다. 해당 환경을 재현할 때는 다음처럼 설치합니다.
+
+```bash
+python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-runtime.lock.txt
+```
+
+`.runtime/ollama/`의 실행 파일과 모델은 이 PC용 별도 준비물입니다. `scripts/start_ollama.sh`는 그 로컬 실행 파일을 사용하므로 새 서버에는 해당 OS용 Ollama를 설치해 `ollama serve`와 `ollama pull qwen3:0.6b`로 준비합니다.
+`scripts/start_api.sh`는 프로젝트의 `.venv-rag` 환경을 사용합니다. 다른 가상환경이라면 그 환경의 Python으로 위 Uvicorn 명령을 실행합니다.
 
 ## 상태와 오류
 
@@ -153,6 +178,34 @@ ai:
 세부 전달·협의 사항은 [BACKEND_API_HANDOFF.md](docs/BACKEND_API_HANDOFF.md)에 정리했습니다.
 
 ## 검증
+
+실제 DB·Ollama를 사용하는 로컬 검증과 보관:
+
+```bash
+# Linux/WSL CPU 환경 복원 시 사용. Python 3.12 가상환경을 먼저 준비합니다.
+uv pip install --python .venv-rag/bin/python --torch-backend cpu -r requirements-runtime.lock.txt
+
+# 터미널 1: 로컬 Ollama 실행 (준비된 .runtime/ollama 사용)
+bash scripts/start_ollama.sh
+
+# 터미널 2: 실제 벡터·출처·검색 확인
+.venv-rag/bin/python scripts/validate_vector_db.py
+
+# 실제 HTTP API를 임시 실행해 질의·생성·속도 확인. 종료 시 임시 API도 종료합니다.
+.venv-rag/bin/python scripts/validate_local_rag.py
+
+# 일반 API 실행: 사용하는 동안 터미널을 유지합니다.
+bash scripts/start_api.sh
+
+# API와 DB 사용 프로세스를 종료한 뒤 압축·복원 검사
+.venv-rag/bin/python scripts/package_vector_db.py
+```
+
+검증 스크립트는 프로젝트의 Hugging Face 캐시를 사용합니다. 임베딩 모델이 없으면 다운로드가 필요합니다.
+DB는 `build_manifest.json`에 기록된 임베딩 모델 revision으로 검색합니다. DB 생성 데이터와 실행 코드의 SHA256도 검사합니다.
+DB 압축본에는 가상환경·Ollama·모델 캐시가 들어가지 않습니다. 배포 시 현재 로컬 코드와 데이터를 함께 전달하고, 서버의 모델 실행 환경도 준비해야 합니다.
+CPU용 Ollama 실행 파일은 이 PC에서 준비한 로컬 설치물입니다. 새 서버에는 해당 환경에 맞는 공식 Ollama를 설치할 수 있습니다.
+고정 의존성 목록은 이 Linux/WSL CPU 환경에서 설치한 버전이며, 다른 OS에서는 별도 호환성 검증이 필요합니다.
 
 ```bash
 .venv-api/bin/python -m pip install -r requirements-api-dev.txt

@@ -1,0 +1,39 @@
+{
+  "python": "3.12.15",
+  "host_python": "3.14.4",
+  "ollama": {
+    "version": "0.40.19"
+  },
+  "answer_model": {
+    "name": "qwen3:0.6b",
+    "model": "qwen3:0.6b",
+    "modified_at": "2026-12-02T16:36:00.93410604+09:00",
+    "size": 522653767,
+    "digest": "7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen3",
+      "families": [
+        "qwen3"
+      ],
+      "parameter_size": "751.63M",
+      "quantization_level": "Q4_K_M",
+      "context_length": 40960,
+      "embedding_length": 1024,
+      "runner": "ggml"
+    },
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ]
+  },
+  "ollama_source_tag": "v0.40.19",
+  "llama_cpp_source_tag": "b12734",
+  "source_archive_sha256": {
+    "ollama-source.tar.gz": "bbd385cb813a26fa2e1ce19c398a3d3125a224673f6b2a1807de337101442d66",
+    "llama-source.tar.gz": "2317e3b503932c58620c92a95a958da01f63e8b42d6b3ce5afe860f024a8b71b"
+  },
+  "runtime_lock": "requirements-runtime.lock.txt"
+}

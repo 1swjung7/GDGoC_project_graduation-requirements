@@ -30,6 +30,27 @@ def compact(value: Any) -> str:
     return re.sub(r"[\s·․ㆍ\-–—_/]+", "", str(value or "")).casefold()
 
 
+def registration_types(query: str) -> set[str]:
+    """Identify explicitly named registration options, including common aliases."""
+    q = compact(query)
+    types = set()
+    if "학점등록" in q:
+        types.add("학점등록")
+    if any(term in q for term in ("논문인증등록", "논문등록", "인증등록")):
+        types.add("논문·인증등록(수료생)")
+    if any(term in q for term in ("학사학위취득유예", "학위취득유예", "졸업유예")):
+        types.add("학사학위취득 유예")
+    return types
+
+
+def is_registration_query(query: str) -> bool:
+    return bool(registration_types(query))
+
+
+def is_cpr_query(query: str) -> bool:
+    return "심폐소생술" in compact(query)
+
+
 def unique_keep_order(values: list[str]) -> list[str]:
     seen: set[str] = set()
     result: list[str] = []
@@ -292,7 +313,10 @@ class QueryParser:
                 warnings.append("단과대학은 해당 학번의 공식 졸업학점 표에서 학과에 대응하는 값으로 보완했습니다.")
 
         # Classify intent / record type.
-        if "전공인정" in q:
+        if is_registration_query(q) or is_cpr_query(q):
+            intent = "general_policy"
+            requirement_type = "general_policy"
+        elif "전공인정" in q:
             intent = "major_recognition"
             requirement_type = "major_recognition"
         elif "졸업시험" in q or "졸업고사" in q:

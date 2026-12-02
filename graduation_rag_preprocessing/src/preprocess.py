@@ -207,10 +207,25 @@ def unique_flatten(values: List[Any]) -> List[Any]:
     return result
 
 
-def make_metadata(section: str, record: Any, context: Dict[str, Any], source_index: Dict[str, dict]) -> dict:
+GUIDE_REFERENCE_SECTIONS = {
+    "teacher_qualification_requirements", "graduation_registration_options",
+    "interdisciplinary_major_rules", "liberal_arts_general_rules",
+    "certification_requirements_and_abolitions",
+}
+
+
+def make_metadata(section: str, record: Any, context: Dict[str, Any], source_index: Dict[str, dict],
+                  base_source_id: str | None = None) -> dict:
     source_ids = unique_flatten(walk_values(record, {"source_id"}))
     source_urls = unique_flatten(walk_values(record, {"source_url", "url"}))
-    pages = unique_flatten(walk_values(record, {"source_page", "page"}))
+    pages = unique_flatten(walk_values(record, {"source_page", "source_pages", "page"}))
+    inherited_source = False
+    if (not source_ids and not source_urls and base_source_id
+            and section.split(".", 1)[0] in GUIDE_REFERENCE_SECTIONS):
+        # These guide reference sections inherit the dataset's explicitly named
+        # base document. Never apply this to portal exports or department notices.
+        source_ids = [base_source_id]
+        inherited_source = True
     # Admission year is only populated from explicit admission_year fields or the
     # enclosing graduation_requirements_by_admission_year key. Notice periods and
     # academic offering years are never reinterpreted as admission cohorts.
@@ -257,6 +272,8 @@ def make_metadata(section: str, record: Any, context: Dict[str, Any], source_ind
         meta["notice_period"] = notice_period
     if context.get("cohort_label"):
         meta["source_cohort_label"] = context["cohort_label"]
+    if inherited_source:
+        meta["source_provenance"] = "dataset_base_document"
     return meta
 
 
@@ -268,7 +285,8 @@ def stable_id(section: str, index: int, record: Any, context: Dict[str, Any]) ->
     return f"{slug}_{index:05d}_{digest}"
 
 
-def make_chunk(section: str, index: int, record: Any, context: Dict[str, Any], source_index: Dict[str, dict]) -> dict:
+def make_chunk(section: str, index: int, record: Any, context: Dict[str, Any], source_index: Dict[str, dict],
+               base_source_id: str | None = None) -> dict:
     head = SECTION_LABELS.get(section, section)
     extra_context = []
     if context.get("admission_year") is not None and not isinstance(record, dict) or (context.get("admission_year") is not None and isinstance(record, dict) and "admission_year" not in record):
@@ -282,7 +300,7 @@ def make_chunk(section: str, index: int, record: Any, context: Dict[str, Any], s
     if body:
         text_parts.append(body)
     text = "\n".join(text_parts).strip()
-    meta = make_metadata(section, record, context, source_index)
+    meta = make_metadata(section, record, context, source_index, base_source_id)
     chunk = {
         "id": stable_id(section, index, record, context),
         "text": text,
@@ -368,6 +386,10 @@ def main():
         raise SystemExit("최상위 JSON이 객체(dict)가 아닙니다.")
 
     source_index = {str(x.get("source_id")): x for x in data.get("sources", []) if x.get("source_id")}
+    base_document = (data.get("metadata") or {}).get("base_document")
+    base_ids = [source_id for source_id, source in source_index.items()
+                if base_document and source.get("local_filename") == base_document]
+    base_source_id = base_ids[0] if len(base_ids) == 1 else None
     chunks_path = output_dir / "rag_chunks.jsonl"
     structured_path = output_dir / "structured_lookup.jsonl"
     report_path = output_dir / "preprocessing_report.json"
@@ -376,7 +398,7 @@ def main():
     chunk_ids = set()
     with chunks_path.open("w", encoding="utf-8") as f:
         for section, index, record, context in iter_rag_records(data):
-            chunk = make_chunk(section, index, record, context, source_index)
+            chunk = make_chunk(section, index, record, context, source_index, base_source_id)
             if chunk["id"] in chunk_ids:
                 raise RuntimeError(f"중복 chunk id: {chunk['id']}")
             chunk_ids.add(chunk["id"])

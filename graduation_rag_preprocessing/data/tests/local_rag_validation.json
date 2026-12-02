@@ -1,0 +1,668 @@
+{
+  "created_at_utc": "2026-12-02T09:43:25.150509+00:00",
+  "all_checks_passed": true,
+  "mocked_external_dependencies": false,
+  "error": null,
+  "checks": [
+    {
+      "name": "health",
+      "passed": true,
+      "body": {
+        "status": "ok",
+        "structured_data": true,
+        "vector_enabled": true,
+        "vector_ready": true,
+        "ollama_ready": true,
+        "model": "qwen3:0.6b"
+      }
+    },
+    {
+      "name": "invalid_input",
+      "passed": true,
+      "http_status": 400,
+      "response": {
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "질문과 사용자 조건의 필드·자료형·길이를 확인해 주세요."
+        }
+      }
+    },
+    {
+      "name": "condition_conflict",
+      "passed": true,
+      "http_status": 200,
+      "response": {
+        "answer": "질문에 적힌 조건과 별도로 전달된 사용자 정보의 입학년도 조건이 서로 다릅니다. 어느 조건으로 조회할지 확인해 주세요.",
+        "sources": []
+      }
+    },
+    {
+      "name": "two_concurrent_requests",
+      "passed": true
+    }
+  ],
+  "timings": {
+    "ollama_model_loaded_before_run": false,
+    "first_chat_seconds": 8.1273,
+    "warm_structured_seconds": [
+      0.0393,
+      0.0366,
+      0.0341
+    ],
+    "warm_structured_median_seconds": 0.0366,
+    "two_concurrent_structured_seconds": [
+      0.0409,
+      0.0612
+    ],
+    "note": "이 PC의 소규모 측정값이며 운영 부하 성능을 보장하지 않습니다. 생성 응답은 별도 사례별 시간을 확인하세요."
+  },
+  "cases": [
+    {
+      "id": "Q001",
+      "question": "2023학번 인문과학대학의 교양, 전공, 졸업 총학점은 각각 얼마야?",
+      "http_status": 200,
+      "latency_seconds": 8.1273,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "2023학번 인문과학대학의 졸업학점 기준입니다.\n\n[기본 이수학점]\n- 공통교양: 15학점\n- 핵심교양: 15학점\n- 진로소양: 3 (필수 1학점)\n- 교양 총학점: 33학점\n- 전공핵심: 27학점\n- 전공심화: 21학점\n- 전공 총학점: 48학점\n- 졸업 총학점: 130학점\n\n[추가 이수 구분]\n- 전공심화 핵심: 12학점\n- 전공심화 심화: 12학점\n- 전공심화 총학점: 24학점\n- 부전공: 24학점\n- 복수전공 핵심: 27학점\n- 복수전공 심화: 18학점\n- 복수전공 총학점: 45학점\n- 교직: 22학점\n\n※ 이 자료는 단과대학 단위 기준입니다. 세부 학과별 기준으로 확대 해석하면 안 됩니다.\n※ 유의사항: 원문 표에서 세부 학과명이 별도 행으로 표시되지 않아 단과대학 단위 기준으로 보존함.",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 16,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q002",
+      "question": "2021학번 인문과학대학의 졸업 총학점은?",
+      "http_status": 200,
+      "latency_seconds": 0.0358,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "2021학번 인문과학대학의 졸업학점 기준입니다.\n※ 원문 졸업가이드의 적용 표기: 2021학번~2022학번 공통 표\n\n[기본 이수학점]\n- 공통교양: 15학점\n- 핵심교양: 15학점\n- 진로소양: 3 (필수 1학점)\n- 교양 총학점: 33학점\n- 전공핵심: 27학점\n- 전공심화: 21학점\n- 전공 총학점: 48학점\n- 졸업 총학점: 130학점\n\n[추가 이수 구분]\n- 전공심화 핵심: 12학점\n- 전공심화 심화: 12학점\n- 전공심화 총학점: 24학점\n- 부전공: 24학점\n- 복수전공 핵심: 27학점\n- 복수전공 심화: 18학점\n- 복수전공 총학점: 45학점\n- 교직: 22학점\n\n※ 이 자료는 단과대학 단위 기준입니다. 세부 학과별 기준으로 확대 해석하면 안 됩니다.\n※ 유의사항: 원문 표에서 세부 학과명이 별도 행으로 표시되지 않아 단과대학 단위 기준으로 보존함.",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 14,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q003",
+      "question": "2022학번 인문과학대학의 교양 총학점과 졸업 총학점은?",
+      "http_status": 200,
+      "latency_seconds": 0.0317,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "2022학번 인문과학대학의 졸업학점 기준입니다.\n\n[기본 이수학점]\n- 공통교양: 15학점\n- 핵심교양: 15학점\n- 진로소양: 3 (필수 1학점)\n- 교양 총학점: 33학점\n- 전공핵심: 27학점\n- 전공심화: 21학점\n- 전공 총학점: 48학점\n- 졸업 총학점: 130학점\n\n[추가 이수 구분]\n- 전공심화 핵심: 12학점\n- 전공심화 심화: 12학점\n- 전공심화 총학점: 24학점\n- 부전공: 24학점\n- 복수전공 핵심: 27학점\n- 복수전공 심화: 18학점\n- 복수전공 총학점: 45학점\n- 교직: 22학점\n\n※ 이 자료는 단과대학 단위 기준입니다. 세부 학과별 기준으로 확대 해석하면 안 됩니다.\n※ 유의사항: 원문 표에서 세부 학과명이 별도 행으로 표시되지 않아 단과대학 단위 기준으로 보존함.",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 14,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q004",
+      "question": "2023학번 화학·에너지융합학부의 교양 총학점과 전공 총학점은?",
+      "http_status": 200,
+      "latency_seconds": 0.0391,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "2023학번 자연과학대학 화학·에너지융합학부의 졸업학점 기준입니다.\n\n[기본 이수학점]\n- 공통교양: 15학점\n- 핵심교양: 18학점\n- 교양 총학점: 36학점\n- 전공핵심: 27학점\n- 전공심화: 21학점\n- 전공 총학점: 48학점\n- 졸업 총학점: 130학점\n\n[추가 이수 구분]\n- 전공심화 핵심: 24학점\n- 부전공: 24학점\n- 복수전공 핵심: 24학점\n- 복수전공 심화: 21학점\n- 복수전공 총학점: 45학점",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 16,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q005",
+      "question": "2024학번 AI융합학부의 부전공과 복수전공 최소 학점은?",
+      "http_status": 200,
+      "latency_seconds": 0.0358,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "2024학번 지식서비스공과대학 AI융합학부의 졸업학점 기준입니다.\n\n[기본 이수학점]\n- 공통교양: 15학점\n- 핵심교양: 15학점\n- 진로소양: 3 (필수 1학점)\n- 교양 총학점: 33학점\n- 전공핵심: 27학점\n- 전공심화: 21학점\n- 전공 총학점: 48학점\n- 졸업 총학점: 130학점\n\n[추가 이수 구분]\n- 전공심화 핵심: 12학점\n- 전공심화 심화: 12학점\n- 전공심화 총학점: 24학점\n- 부전공: 21학점\n- 복수전공 핵심: 24학점\n- 복수전공 심화: 18학점\n- 복수전공 총학점: 42학점",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 18,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q006",
+      "question": "2025학번 AI융합학부의 교양, 전공, 졸업 총학점은?",
+      "http_status": 200,
+      "latency_seconds": 0.031,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "2025학번 공과대학 AI융합학부의 졸업학점 기준입니다.\n\n[기본 이수학점]\n- 공통교양: 15학점\n- 핵심교양: 15학점\n- 교양 총학점: 33학점\n- 전공핵심: 27학점\n- 전공심화: 21학점\n- 전공 총학점: 48학점\n- 졸업 총학점: 130학점\n\n[추가 이수 구분]\n- 전공심화 핵심: 12학점\n- 전공심화 심화: 12학점\n- 전공심화 총학점: 24학점\n- 부전공: 21학점\n- 복수전공 핵심: 24학점\n- 복수전공 심화: 18학점\n- 복수전공 총학점: 42학점\n- 교직: 22학점",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 20,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q007",
+      "question": "2025학번 바이오헬스융합학부의 졸업 총학점과 전공 총학점은?",
+      "http_status": 200,
+      "latency_seconds": 0.0282,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "2025학번 자연과학대학 바이오헬스융합학부의 졸업학점 기준입니다.\n\n[기본 이수학점]\n- 공통교양: 15학점\n- 핵심교양: 15학점\n- 교양 총학점: 33학점\n- 전공핵심: 48학점\n- 전공 총학점: 원본 자료에서 확인되지 않습니다. 전공핵심 학점과 전공 총학점은 동일한 값으로 간주하지 않았습니다.\n- 졸업 총학점: 130학점\n\n[추가 이수 구분]\n- 전공심화 핵심: 24학점\n- 부전공: 21학점\n- 복수전공 핵심: 42학점",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 20,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q008",
+      "question": "2023학번부터 2025학번까지 공통교양 이수 기준은?",
+      "http_status": 200,
+      "latency_seconds": 0.0268,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "적용 학번: 2023~2025\n공통교양 이수 기준: 12~15학점\nSW문해 3학점 이상 필수. 수학·통계·IT계열 및 일부 실험계열은 SW문해 및 경험적·수리적 추리영역 필수. 사범대학은 지정 SW문해 과목 필수.",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 36,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q009",
+      "question": "2025학번 핵심교양 최소 이수학점과 영역 수는?",
+      "http_status": 200,
+      "latency_seconds": 0.03,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "적용 학번: 2025\n핵심교양 기본 최소 이수학점: 15학점\n핵심교양 기본 최소 영역 수: 4개 영역\n예외 및 추가 조건: 일부 단과대학/학과별 6~15학점. 실험계열은 자연의 설명 필수.",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 36,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q010",
+      "question": "AI융합학부 학생이 이수해야 하는 지정 교양과목은?",
+      "http_status": 200,
+      "latency_seconds": 0.0283,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "자료에 기록된 학과별 지정 교양 기준입니다.\n적용 학과/학부: 수리통계데이터사이언스학부, 수학과, 통계학과, 서비스디자인공학과, 융합보안공학과, 컴퓨터공학과, AI융합학부, 정보시스템공학과\n적용 입학학번 범위: 2021학번, 2022학번, 2023학번, 2024학번, 2025학번\n\n[지정 교양 과목]\n- 파이썬 프로그래밍: 3학점 (공통교양), 영역: SW문해 영역\n- 기초통계학: 3학점 (공통교양), 영역: 표의 해당 공통교양 지정 항목\n- 미적분과 벡터해석 기초: 3학점 (공통교양), 영역: 경험적·수리적 추리\n\n목록에 기재된 과목 학점의 단순 합계: 9학점\n원문 표의 지정 교양 총학점: 9학점\n학점 합계 검증 상태: 일치\n※ 이 규칙은 원본 자료의 적용 학번 범위 안에서만 해석해야 합니다.",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 34,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q011",
+      "question": "화학·에너지융합학부 지정 교양과목 목록과 총 지정학점은 일치해?",
+      "http_status": 200,
+      "latency_seconds": 0.031,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "자료에 기록된 학과별 지정 교양 기준입니다.\n적용 학과/학부: 화학·에너지융합학부\n적용 입학학번 범위: 2021학번, 2022학번, 2023학번, 2024학번, 2025학번\n\n[지정 교양 과목]\n- 일반화학Ⅰ: 3학점 (핵심교양), 영역: 자연의 설명\n- 일반화학Ⅱ: 3학점 (핵심교양), 영역: 자연의 설명\n\n목록에 기재된 과목 학점의 단순 합계: 6학점\n원문 표의 지정 교양 총학점: 9학점\n학점 합계 검증 상태: 원문 지정과목 목록의 단순 학점합과 표의 총 지정학점이 일치하지 않음. 원문 표의 병합 셀 또는 추가 지정과목을 다시 확인해야 하므로 미확정.\n※ 이 규칙은 원본 자료의 적용 학번 범위 안에서만 해석해야 합니다.",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 34,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q012",
+      "question": "졸업할 때 총학점만 채우면 졸업할 수 있어?",
+      "http_status": 200,
+      "latency_seconds": 0.0303,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "아니요. 졸업 총학점만 채운다고 졸업할 수 있는 것은 아닙니다.\n졸업학점 이수 시 교양·전공·자유선택 각 세부영역의 기준학점 이상을 반드시 충족해야 함. 총학점만 충족해도 영역별 부족이 있으면 졸업할 수 없음.\n확인 경로: 성신포탈 > 통합정보시스템 > 졸업/논문 > 교양이수학점현황 / 졸업이수학점현황",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 22,
+            "url": null
+          },
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 26,
+            "url": null
+          },
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 35,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q013",
+      "question": "졸업하려면 정규 학기를 몇 학기 이상 이수해야 하고 평점은 얼마 이상이어야 해?",
+      "http_status": 200,
+      "latency_seconds": 0.0323,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "정규 8학기 이상 이수해야 하며, 전 학년 성적평점평균은 2.0 이상이어야 합니다.",
+        "sources": [
+          {
+            "title": "성신여자대학교 공식 졸업 안내",
+            "page": null,
+            "url": "https://www.sungshin.ac.kr/main_kor/14102/subview.do"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q014",
+      "question": "교양 과목은 몇 점 이상 받아야 이수로 인정돼?",
+      "http_status": 200,
+      "latency_seconds": 0.0284,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "교양과목은 D- 이상(평점 1.0 이상)이어야 이수로 인정됩니다.",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 35,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q015",
+      "question": "핵심전공 과목은 모두 전공필수 과목이야?",
+      "http_status": 200,
+      "latency_seconds": 0.0307,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "아니요. 핵심전공과 전공필수는 같은 의미가 아닙니다.\n- 핵심전공: 전공 1·2영역의 교과목을 가리키는 영역 구분입니다. 모든 핵심전공 교과목이 개별 필수과목이라는 뜻은 아닙니다.\n- 전공필수: 학과 교육과정 또는 세칙에서 별도로 필수로 지정한 교과목를 뜻합니다.\n따라서 핵심전공으로 분류된 모든 과목을 자동으로 전공필수라고 판단하면 안 됩니다.",
+        "sources": [
+          {
+            "title": "성신여자대학교 교육과정 안내",
+            "page": null,
+            "url": "https://www.sungshin.ac.kr/main_kor/17926/subview.do"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q016",
+      "question": "2026학년도 1학기 AZ001500 인문 고전의 이해는 인문과학대학 국어국문학과에서 전공인정돼?",
+      "http_status": 200,
+      "latency_seconds": 0.042,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "2026학년도 1학기 전공인정 조회 자료에서 해당 과목을 찾았습니다.\n\n- 과목: 인문 고전의 이해 (AZ001500)\n- 개설 학과: 인문융합예술대학\n- 전공인정 학과: 인문과학대학 국어국문학과\n※ 적용 범위: 2026학년도 수강 시점의 전공인정 조회 결과. 학생의 입학학번은 별도이며, 2021~2025학번 학생도 2026학년도에 해당 과목을 수강했다면 그 시점의 인정 규정으로 확인해야 함.",
+        "sources": [
+          {
+            "title": "개설학과별 전공인정과목 조회(2026년도 1학기)",
+            "page": null,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q017",
+      "question": "2026학년도 2학기 AA000100 응용국어학의 이해는 인문과학대학 국어국문학과에서 전공인정돼?",
+      "http_status": 200,
+      "latency_seconds": 0.0341,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "2026학년도 2학기 전공인정 조회 자료에서 해당 과목을 찾았습니다.\n\n- 과목: 응용국어학의 이해 (AA000100)\n- 개설 학과: 인문융합예술대학 국어국문학과\n- 전공인정 학과: 인문과학대학 국어국문학과\n※ 적용 범위: 2026학년도 수강 시점의 전공인정 조회 결과. 학생의 입학학번은 별도이며, 2021~2025학번 학생도 2026학년도에 해당 과목을 수강했다면 그 시점의 인정 규정으로 확인해야 함.",
+        "sources": [
+          {
+            "title": "개설학과별 전공인정과목 조회(2026년도 2학기)",
+            "page": null,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q018",
+      "question": "바이오헬스융합학부 식품영양학전공의 졸업방식은?",
+      "http_status": 200,
+      "latency_seconds": 0.0314,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "바이오헬스융합학부 식품영양학전공의 졸업방식은 졸업시험입니다.\n적용 범위: 2009학번 이후 열에 기재된 졸업방식. 2021~2025학번은 해당 열의 대상 범위에 포함.",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": null,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q019",
+      "question": "식품영양학과 2025학년도 2학기 졸업시험 합격 기준은?",
+      "http_status": 200,
+      "latency_seconds": 0.031,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "2025학년도 2학기 식품영양 관련 졸업시험 기준입니다.\n응시 대상: 식품영양학과 주전공·복수전공 졸업예정자 및 바이오헬스융합학부 식품영양학 주전공·복수전공 4학년 재학생\n시험 영역 및 문항 수:\n- 영양학 및 생화학: 60문항\n- 영양교육·식사요법 및 생리학: 60문항\n- 식품학 및 조리원리: 40문항\n- 급식·위생 및 관계법규: 60문항\n합격 기준: 총점 60% 이상\n과목/세부 영역별 기준: 각각 40% 이상\n재응시: 총점 60% 미만인 과목/영역만 공지된 시험 일정 중 재응시\n학기당 최대 응시 횟수: 4회\n응시 자격 변경: 2025학년도 1학기부터 4학년 1학기 재학생도 응시 가능; 학기당 최대 4회",
+        "sources": [
+          {
+            "title": "식품영양학과 2025학년도 2학기 졸업시험 안내",
+            "page": null,
+            "url": "https://www.sungshin.ac.kr/nutrition/12038/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGbnV0cml0aW9uJTJGMzQ3MSUyRjE0Njg0NCUyRmFydGNsVmlldy5kbyUzRg%3D%3D"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q020",
+      "question": "식품영양학과 2023학년도 졸업시험의 과목별 합격 점수는?",
+      "http_status": 200,
+      "latency_seconds": 0.0517,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "2023학년도 졸업시험 공지는 확보된 자료에서 확인되지 않습니다. 다른 연도·학기의 합격 기준을 대신 적용하지 않았습니다.",
+        "sources": []
+      }
+    },
+    {
+      "id": "Q021",
+      "question": "2023학번 AI융합학부 전공필수 과목 전체 목록을 알려줘.",
+      "http_status": 200,
+      "latency_seconds": 0.0354,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "요청한 학과·학번의 전공필수 과목 전체 목록을 확보한 상태가 아닙니다. 핵심전공 학점 기준을 전공필수 과목 목록으로 간주하지 않았습니다.\n자료 범위: 공식 교육과정 공개 페이지에서 일부 교과목 스냅샷은 있으나, 해당 입학연도 전공필수 전체목록을 확인한 것은 아님.\n정확한 전체 전공필수 목록은 해당 학과 사무실 또는 학과 교육과정 담당 부서에 추가 확인이 필요합니다.",
+        "sources": [
+          {
+            "title": "성신여자대학교 교육과정 안내",
+            "page": null,
+            "url": "https://www.sungshin.ac.kr/main_kor/17926/subview.do"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q022",
+      "question": "2023학년도 전공인정 과목 목록을 학과별로 보여줘.",
+      "http_status": 200,
+      "latency_seconds": 0.033,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "2023학년도 전공인정 자료는 확보되어 있지 않습니다. 현재 확보된 전공인정 자료는 2026학년도 1학기와 2학기 조회 결과뿐입니다. 2026학년도 자료를 요청한 과거 학년도의 기준으로 대신 안내하지 않았습니다.",
+        "sources": []
+      }
+    },
+    {
+      "id": "Q023",
+      "question": "2024~2025학번 국제통상 연계전공의 복수전공과 부전공 이수학점은?",
+      "http_status": 200,
+      "latency_seconds": 0.0339,
+      "passed": true,
+      "missing_answer_terms": [],
+      "sources_passed": true,
+      "response": {
+        "answer": "2024~2025학번 국제통상 연계전공 이수 기준입니다.\n복수전공/연계전공: 42이상\n연계부전공: 21이상",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": null,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "G001",
+      "question": "학사학위취득 유예는 최대 몇 회까지 가능해?",
+      "http_status": 200,
+      "latency_seconds": 0.0341,
+      "passed": true,
+      "missing_answer_patterns": [],
+      "forbidden_answer_patterns": [],
+      "sources_passed": true,
+      "human_review_required": true,
+      "response": {
+        "answer": "- 학사학위취득 유예: 수강신청 가능(선택사항)\n  신청 조건: 정규 8학기, 학점, 논문, 인증 등 모든 졸업요건을 충족했으나 졸업을 유예하려는 경우\n  유예 기간: 1회 한 학기씩, 총 4회 가능. 유예기간은 재학연한에 포함.\n  학적 상태: 학사학위취득 유예 학생",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 43,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "G002",
+      "question": "학점등록과 논문·인증등록의 수강신청 가능 여부는 어떻게 달라?",
+      "http_status": 200,
+      "latency_seconds": 0.042,
+      "passed": true,
+      "missing_answer_patterns": [],
+      "forbidden_answer_patterns": [],
+      "sources_passed": true,
+      "human_review_required": true,
+      "response": {
+        "answer": "- 논문·인증등록(수료생): 수강신청 불가\n  신청 조건: 졸업학점은 취득했으나 논문·보고서·실기발표·졸업시험 또는 관련 인증만 미충족\n  학적 상태: 수료생\n  등록금: 해당 학과 등록금의 10분의 1\n  논문·인증: 졸업을 원하는 학기에 논문/인증 등록 후 해당 항목만 준비·제출\n- 학점등록: 수강신청 필수\n  신청 조건: 정규 8학기를 이수했으나 졸업학점이 부족한 경우\n  학적 상태: 재학생\n  등록금: 신청 학점에 따라 학점당 등록금 납부; 논문등록금 별도 없음\n  논문·인증: 학점등록생 중 졸업논문 등 불합격자는 별도 학과 제출기한에 맞춰 준비",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 42,
+            "url": null
+          },
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 43,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "G003",
+      "question": "교직 이수자는 심폐소생술 실습을 몇 회 이수해야 해?",
+      "http_status": 200,
+      "latency_seconds": 3.1904,
+      "passed": true,
+      "missing_answer_patterns": [],
+      "forbidden_answer_patterns": [],
+      "sources_passed": true,
+      "human_review_required": true,
+      "response": {
+        "answer": "2회.",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 26,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "G004",
+      "question": "졸업학점이 부족한데 졸업 유예를 신청할 수 있어?",
+      "http_status": 200,
+      "latency_seconds": 0.0374,
+      "passed": true,
+      "missing_answer_patterns": [],
+      "forbidden_answer_patterns": [],
+      "sources_passed": true,
+      "human_review_required": true,
+      "response": {
+        "answer": "- 학사학위취득 유예: 수강신청 가능(선택사항)\n  신청 조건: 정규 8학기, 학점, 논문, 인증 등 모든 졸업요건을 충족했으나 졸업을 유예하려는 경우\n  유예 기간: 1회 한 학기씩, 총 4회 가능. 유예기간은 재학연한에 포함.\n  학적 상태: 학사학위취득 유예 학생",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 43,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "G005",
+      "question": "학점 등록은 수강 신청과 등록금을 어떻게 처리해?",
+      "http_status": 200,
+      "latency_seconds": 0.0343,
+      "passed": true,
+      "missing_answer_patterns": [],
+      "forbidden_answer_patterns": [],
+      "sources_passed": true,
+      "human_review_required": true,
+      "response": {
+        "answer": "- 학점등록: 수강신청 필수\n  신청 조건: 정규 8학기를 이수했으나 졸업학점이 부족한 경우\n  학적 상태: 재학생\n  등록금: 신청 학점에 따라 학점당 등록금 납부; 논문등록금 별도 없음\n  논문·인증: 학점등록생 중 졸업논문 등 불합격자는 별도 학과 제출기한에 맞춰 준비",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 42,
+            "url": null
+          },
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 43,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "G006",
+      "question": "논문등록이나 인증등록을 하면 수강 신청할 수 있어?",
+      "http_status": 200,
+      "latency_seconds": 0.0538,
+      "passed": true,
+      "missing_answer_patterns": [],
+      "forbidden_answer_patterns": [],
+      "sources_passed": true,
+      "human_review_required": true,
+      "response": {
+        "answer": "- 논문·인증등록(수료생): 수강신청 불가\n  신청 조건: 졸업학점은 취득했으나 논문·보고서·실기발표·졸업시험 또는 관련 인증만 미충족\n  학적 상태: 수료생\n  등록금: 해당 학과 등록금의 10분의 1\n  논문·인증: 졸업을 원하는 학기에 논문/인증 등록 후 해당 항목만 준비·제출",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 42,
+            "url": null
+          },
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 43,
+            "url": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "G007",
+      "question": "학점등록, 논문·인증등록, 학사학위취득 유예의 차이를 알려줘.",
+      "http_status": 200,
+      "latency_seconds": 0.0571,
+      "passed": true,
+      "missing_answer_patterns": [],
+      "forbidden_answer_patterns": [],
+      "sources_passed": true,
+      "human_review_required": true,
+      "response": {
+        "answer": "- 논문·인증등록(수료생): 수강신청 불가\n  신청 조건: 졸업학점은 취득했으나 논문·보고서·실기발표·졸업시험 또는 관련 인증만 미충족\n  학적 상태: 수료생\n  등록금: 해당 학과 등록금의 10분의 1\n  논문·인증: 졸업을 원하는 학기에 논문/인증 등록 후 해당 항목만 준비·제출\n- 학사학위취득 유예: 수강신청 가능(선택사항)\n  신청 조건: 정규 8학기, 학점, 논문, 인증 등 모든 졸업요건을 충족했으나 졸업을 유예하려는 경우\n  유예 기간: 1회 한 학기씩, 총 4회 가능. 유예기간은 재학연한에 포함.\n  학적 상태: 학사학위취득 유예 학생\n- 학점등록: 수강신청 필수\n  신청 조건: 정규 8학기를 이수했으나 졸업학점이 부족한 경우\n  학적 상태: 재학생\n  등록금: 신청 학점에 따라 학점당 등록금 납부; 논문등록금 별도 없음\n  논문·인증: 학점등록생 중 졸업논문 등 불합격자는 별도 학과 제출기한에 맞춰 준비",
+        "sources": [
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 42,
+            "url": null
+          },
+          {
+            "title": "2026학년도 졸업가이드(2026.10)",
+            "page": 43,
+            "url": null
+          }
+        ]
+      }
+    }
+  ],
+  "limitations": [
+    "등록·유예는 원본 구조화 값으로 직접 답변하고, 심폐소생술 설명은 실제 Ollama로 생성합니다.",
+    "정책 답변은 조건·등록방식별 값·금지 표현·정확한 출처를 검사하며 포괄적 의미 정확도 평가는 아닙니다. 별도 내용 검토도 필요합니다.",
+    "Spring·프론트·배포 서버와의 통합은 검증하지 않습니다."
+  ]
+}

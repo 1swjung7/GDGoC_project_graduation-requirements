@@ -20,6 +20,8 @@ import unicodedata
 from pathlib import Path
 from typing import Any, Iterable
 
+from query_parser import is_cpr_query, is_registration_query, registration_types
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 LOOKUP_PATH = PROJECT_ROOT / "data" / "processed" / "structured_lookup.jsonl"
 RAW_PATH_CANDIDATES = [
@@ -314,6 +316,23 @@ class GraduationRetriever:
         query = parsed.get("query", "")
         result: list[dict[str, Any]] = []
 
+        if intent == "general_policy" and (is_registration_query(query) or is_cpr_query(query)):
+            section = "graduation_registration_options" if is_registration_query(query) else "teacher_qualification_requirements"
+            wanted_types = registration_types(query)
+            base_document = (self.raw.get("metadata") or {}).get("base_document", "")
+            for record in self.raw.get(section, []) or []:
+                if section == "graduation_registration_options" and record.get("type") not in wanted_types:
+                    continue
+                if section == "teacher_qualification_requirements" and not is_cpr_query(record.get("rule", "")):
+                    continue
+                source = source_ref(record)
+                # These sections explicitly inherit the dataset's base guide.
+                if base_document and not source.get("document"):
+                    source.update(source_ref({"source_title": base_document.removesuffix(".pdf")}))
+                source["page"] = record.get("source_pages") or record.get("source_page")
+                result.append({"record_type": section, "record": record, "source": source})
+            return result
+
         if intent == "department_specific_general_education":
             program = filters.get("program")
             years = years_from_filter(filters)
@@ -426,7 +445,7 @@ class GraduationRetriever:
         try:
             import chromadb
             client = chromadb.PersistentClient(path=str(self.root / "vector_db"))
-            self._collection = client.get_collection(COLLECTION_NAME)
+            self._collection = client.get_collection(COLLECTION_NAME, embedding_function=None)
             return self._collection
         except Exception:
             return None
@@ -440,16 +459,29 @@ class GraduationRetriever:
         except ImportError:
             return []
         if self._embedding_model is None:
-            self._embedding_model = SentenceTransformer(EMBEDDING_MODEL, device="cpu")
+            manifest_path = self.root / "vector_db/build_manifest.json"
+            embedding = json.loads(manifest_path.read_text(encoding="utf-8")).get("embedding", {}) if manifest_path.exists() else {}
+            if embedding.get("model", EMBEDDING_MODEL) != EMBEDDING_MODEL:
+                raise ValueError("벡터 DB 생성 모델과 검색 모델이 다릅니다.")
+            self._embedding_model = SentenceTransformer(
+                EMBEDDING_MODEL, device="cpu", revision=embedding.get("revision"),
+            )
         emb = self._embedding_model.encode(
             [f"query: {query}"], convert_to_numpy=True, normalize_embeddings=True
         )[0].tolist()
         # Retrieve a wider candidate pool, then enforce metadata constraints in Python.
         # This avoids depending on exact formatting of pipe/comma-separated metadata.
         n = min(max(top_k * 12, 40), collection.count())
+        # Registration options form a small, explicitly named policy group.
+        # Exact policy terms should not be drowned out by hundreds of credit
+        # table rows with broadly similar graduation vocabulary.
+        query_options: dict[str, Any] = {}
+        if is_registration_query(query):
+            query_options["where"] = {"section": "graduation_registration_options"}
         response = collection.query(
             query_embeddings=[emb], n_results=n,
             include=["documents", "metadatas", "distances"],
+            **query_options,
         )
         ids = (response.get("ids") or [[]])[0]
         docs = (response.get("documents") or [[]])[0]

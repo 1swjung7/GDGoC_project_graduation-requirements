@@ -11,6 +11,15 @@
 - 저장소의 `AI` 브랜치에서 `graduation_rag_preprocessing/` 폴더를 사용함. 저장소를 받은 뒤 이 폴더로 이동하여 실행.
 - 백엔드 코드는 수정하지 않음. Spring 성공 DTO를 바꾸지 않고 연결 가능한 형식으로 구현함.
 
+## frontend 최신 변경과의 호환성 검토
+
+- 검토 기준: `frontend`의 `007c1cb`, `backend`의 `4712745` (2026-12-02 fetch 기준).
+- frontend의 `ChatbotModal`은 `question/year/college/department`를 `/api/chat`에 보내며, `year`는 숫자 또는 null로 전달함. 현재 Python 요청 필드·자료형과 일치함.
+- frontend의 `graduationApi`는 Spring의 `success/data/error` 응답에서 `data`를 읽음. Python은 기존처럼 `answer/sources`를 직접 반환하고 Spring에서 감싸는 계약을 유지함.
+- 출처는 `title/page/url`이며 null인 URL은 텍스트로 표시하고 복수 페이지는 별도 항목으로 표시 가능함.
+- 변경된 프론트 코드에서 AI 요청·응답 계약을 깨는 변경은 확인되지 않음. frontend 코드는 AI 브랜치에 병합하지 않음.
+- 정적 코드·DTO 대조 결과이며, 실제 React → Spring → Python 통합 테스트를 완료했다는 의미는 아님. 아래 실행 주소·대기 시간·오류 처리 작업은 계속 필요함.
+
 ## 백엔드에 전달할 API 규격
 
 Python 경로: `POST /chat`.
@@ -105,10 +114,13 @@ Python의 120초는 Ollama 호출 대기 제한이며 검색·모델 초기 로�
 
 ## 실행 환경과 검증 범위
 
-- API용 `.venv-api`에 HTTP 의존성 설치.
-- API 연동 테스트 22개 통과. 실제 구조화 데이터를 사용하고, 벡터 검색·Ollama 전송·시간 초과 등 외부 의존성은 모의 검증.
+- 전체 RAG용 `.venv-rag` 환경과 `requirements-runtime.lock.txt` 준비. HTTP 전용 환경은 기존 `.venv-api` 안내 참고.
+- API·출처·등록/유예 정확성·DB 검증 도구 회귀 테스트 44개 통과. 실제 구조화 데이터를 사용하고, 일부 외부 의존성과 장애 경로는 모의 검증.
+- 실제 HTTP 질문 30개와 상태·입력 오류·조건 충돌·동시 요청 검사 4개 통과. 등록·유예는 원본 값으로 직접 답변하고, 심폐소생술은 실제 Ollama 생성 경로를 검증함.
+- 등록 비교에서 수강신청 필수/불가를 명시하며, 유예는 모든 졸업요건 충족 조건과 1회 한 학기씩 총 4회 기준을 함께 안내함. API 요청·응답 DTO는 유지함.
 - 기존 파서 23개, Retriever 8개, 답변·출처 3개, 최종 구조화 회귀 23개 검증.
-- 현재 작업 환경에는 프로젝트 `vector_db`와 Ollama 실행 구성이 없어 실제 벡터 검색·생성 모델·Spring까지 이어지는 통합 검증은 미수행.
+- 로컬에서 청크 647개의 `vector_db`를 생성하고 실제 벡터·출처·검색과 압축본 복원을 검사함. 최신 실제 모델·HTTP 검증 결과는 [LOCAL_AI_PROGRESS.md](LOCAL_AI_PROGRESS.md)와 테스트 보고서 참고.
+- 이번 보완은 AI 브랜치 반영 대상임. 벡터 DB·모델·가상환경·DB 압축본은 GitHub에 포함하지 않고, 입력 데이터·생성/검증 스크립트·버전 정보를 전달함. Spring·프론트·배포 서버와의 공동 통합 검증은 남아 있음.
 - 우선 `RAG_USE_VECTOR=false`로 실행하면 정형 학점 질의의 HTTP 연동을 확인할 수 있음.
 - `RAG_USE_VECTOR=false`여도 일부 설명형 질문은 Ollama를 사용할 수 있음.
 - `/health`는 Ollama가 준비되지 않으면 503/degraded. 이때도 Ollama가 필요 없는 구조화 질의는 처리 가능.

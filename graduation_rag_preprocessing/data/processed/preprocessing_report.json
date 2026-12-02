@@ -1,5 +1,5 @@
 {
-  "input_file": "data/raw/성신여대_2021-2025학번_졸업요건_전공인정_통합_검증본.json",
+  "input_file": "data/raw/graduation_requirements_2021_2025.json",
   "dataset_title": "성신여대 2021~2025학번 졸업요건·전공인정 통합 데이터 (검증본)",
   "scope_admission_years": [
     2021,

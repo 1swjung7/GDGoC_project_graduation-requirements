@@ -1,13 +1,19 @@
 """Build a local ChromaDB index from the prepared RAG chunks.
 
 Run from the project root:
-    python src/build_vector_db.py --reset
+    python src/build_vector_db.py
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import platform
+import re
+import subprocess
 import sys
+from datetime import datetime, timezone
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +22,68 @@ CHUNKS_PATH = PROJECT_ROOT / "data" / "processed" / "rag_chunks.jsonl"
 DB_PATH = PROJECT_ROOT / "vector_db"
 COLLECTION_NAME = "sungshin_graduation_requirements"
 MODEL_NAME = "intfloat/multilingual-e5-small"
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def write_manifest(model: Any, collection: Any, rows: list[dict[str, Any]]) -> Path:
+    """Record the exact embedding/data/runtime identity for a portable DB."""
+    try:
+        git_commit = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=PROJECT_ROOT, text=True, stderr=subprocess.DEVNULL,
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        git_commit = None
+    paths = [CHUNKS_PATH, PROJECT_ROOT / "data/processed/structured_lookup.jsonl",
+             PROJECT_ROOT / "data/raw/graduation_requirements_2021_2025.json", PROJECT_ROOT / "api.py"]
+    paths.extend(PROJECT_ROOT / "src" / name for name in [
+        "build_vector_db.py", "source_formatter.py", "preprocess.py", "retriever.py", "query_parser.py", "rag.py",
+    ])
+    revision = getattr(model[0].auto_model.config, "_commit_hash", None)
+    if revision is None:
+        # Transformers 5 no longer always retains _commit_hash on the config.
+        # The Hub snapshot path still identifies the exact downloaded revision.
+        from huggingface_hub import try_to_load_from_cache
+        cached_config = try_to_load_from_cache(MODEL_NAME, "config.json")
+        if isinstance(cached_config, str):
+            candidate = Path(cached_config).parent.name
+            if re.fullmatch(r"[0-9a-f]{40}", candidate):
+                revision = candidate
+    if revision is None:
+        raise RuntimeError("임베딩 모델의 정확한 revision을 확인할 수 없어 생성 정보를 기록하지 못했습니다.")
+    dimension_method = getattr(model, "get_embedding_dimension", None) or model.get_sentence_embedding_dimension
+    manifest = {
+        "schema_version": 1,
+        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "source_git_commit": git_commit,
+        "collection": COLLECTION_NAME,
+        "chunk_count": collection.count(),
+        "chunk_ids_sha256": hashlib.sha256("\n".join(sorted(str(row["id"]) for row in rows)).encode()).hexdigest(),
+        "embedding": {
+            "model": MODEL_NAME,
+            "revision": revision,
+            "dimension": dimension_method(),
+            "max_seq_length": model.max_seq_length,
+            "normalize_embeddings": True,
+            "document_prefix": "passage: ", "query_prefix": "query: ",
+            "distance": "cosine",
+        },
+        "python_version": platform.python_version(),
+        "platform": platform.platform(),
+        "packages": {name: version(name) for name in ["chromadb", "sentence-transformers", "torch", "transformers", "numpy", "huggingface-hub"]},
+        "file_sha256": {str(path.relative_to(PROJECT_ROOT)): sha256_file(path) for path in paths},
+    }
+    target = DB_PATH / "build_manifest.json"
+    temporary = target.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(target)
+    return target
 
 
 def load_chunks(path: Path) -> list[dict[str, Any]]:
@@ -120,6 +188,7 @@ def main() -> int:
 
     collection = client.get_or_create_collection(
         name=COLLECTION_NAME,
+        embedding_function=None,
         metadata={"hnsw:space": "cosine", "embedding_model": MODEL_NAME},
     )
 
@@ -133,11 +202,16 @@ def main() -> int:
         )
         print(f"저장 진행: {end}/{len(rows)}")
 
+    stored_ids = set(collection.get(include=[])["ids"])
+    if stored_ids != set(ids):
+        raise RuntimeError("컬렉션의 ID 집합이 입력 청크와 다릅니다. 기존 DB의 오래된 데이터가 섞였는지 확인하세요.")
+    manifest_path = write_manifest(model, collection, rows)
     print("\n벡터 DB 구축이 완료되었습니다.")
     print(f"저장 위치: {DB_PATH}")
     print(f"컬렉션: {COLLECTION_NAME}")
     print(f"저장된 청크 수: {collection.count()}")
     print(f"임베딩 모델: {MODEL_NAME}")
+    print(f"생성 정보: {manifest_path}")
     print("참고: structured_lookup.jsonl은 정확한 과목·학점 조회용으로 별도 유지합니다.")
     return 0
 
