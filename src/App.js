@@ -44,7 +44,7 @@ export default function App() {
             {condition ? (
               <>
                 <span className="badge-chunk">
-                  성신여대 {condition.year}학번
+                  성신여자대학교 {condition.year}학번
                 </span>
                 <span className="badge-chunk badge-chunk-dept">
                   {condition.college}
@@ -52,7 +52,7 @@ export default function App() {
                 </span>
               </>
             ) : (
-              <span className="badge-chunk">성신여대 졸업요건 가이드</span>
+              <span className="badge-chunk">성신여자대학교 졸업요건 가이드</span>
             )}
           </div>
         </div>

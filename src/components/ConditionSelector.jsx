@@ -312,7 +312,7 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
           </select>
         </div>
 
-        {/* 4) 이수 유형 (라디오 버튼) */}
+        {/* 4) 이수 유형 (테두리 없는 라디오 버튼) */}
         <div>
           <span style={labelStyle}>이수 유형</span>
 
@@ -333,7 +333,9 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
               style={{
                 display: 'flex',
                 flexWrap: 'wrap',
-                gap: '8px',
+                alignItems: 'center',
+                gap: '16px',
+                padding: '6px 2px',
               }}
             >
               {tracks.map((t) => {
@@ -342,24 +344,14 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
                   <label
                     key={t.track}
                     style={{
-                      flex: '1 1 0',
-                      minWidth: '90px',
-                      display: 'flex',
+                      display: 'inline-flex',
                       alignItems: 'center',
-                      justifyContent: 'center',
                       gap: '6px',
-                      padding: '9px 8px',
-                      borderRadius: '8px',
-                      border: isSelected
-                        ? '1.5px solid #7c3aed'
-                        : '1px solid #d1d5db',
-                      backgroundColor: isSelected ? '#f5f3ff' : '#ffffff',
                       color: isSelected ? '#6d28d9' : '#374151',
-                      fontSize: '13px',
+                      fontSize: '14px',
                       fontWeight: isSelected ? 600 : 400,
                       cursor: 'pointer',
                       whiteSpace: 'nowrap',
-                      transition: 'all 0.15s ease',
                     }}
                   >
                     <input
@@ -370,6 +362,8 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
                       onChange={(e) => setSelectedTrack(e.target.value)}
                       style={{
                         margin: 0,
+                        width: '16px',
+                        height: '16px',
                         accentColor: '#7c3aed',
                         cursor: 'pointer',
                       }}
