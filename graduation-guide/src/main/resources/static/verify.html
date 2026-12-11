@@ -194,11 +194,16 @@
     </div>
 
     <div class="card">
-      <h2>3. AI 챗봇 스텁 테스트</h2>
+      <h2>3. AI 챗봇 테스트</h2>
+      <div class="hint">위에서 고른 입학년도/단과대/학과가 함께 전달됩니다 (비워도 됨).</div>
       <label for="chatQuestion">질문</label>
-      <textarea id="chatQuestion" placeholder="예) 전공 심화를 못 채우면 졸업이 안 되나요?"></textarea>
+      <textarea id="chatQuestion" placeholder="예) 졸업하려면 총 몇 학점이 필요해?"></textarea>
       <button id="btnChat" class="secondary">질문하기</button>
       <div id="chatResult"></div>
+      <details id="chatRawDetails" style="display:none;">
+        <summary>원본 JSON 보기</summary>
+        <pre id="chatRaw"></pre>
+      </details>
     </div>
   </div>
 
@@ -239,6 +244,8 @@ const checkRaw = document.getElementById("checkRaw");
 const chatQuestion = document.getElementById("chatQuestion");
 const btnChat = document.getElementById("btnChat");
 const chatResult = document.getElementById("chatResult");
+const chatRawDetails = document.getElementById("chatRawDetails");
+const chatRaw = document.getElementById("chatRaw");
 
 let currentRequirements = null;
 let currentTracks = [];
@@ -487,23 +494,52 @@ function renderCheckResult(data) {
 }
 
 async function onChat() {
-  chatResult.innerHTML = "";
+  chatResult.innerHTML = `<div class="empty">질문하는 중...</div>`;
+  chatRawDetails.style.display = "none";
   const payload = {
     question: chatQuestion.value,
     year: yearSelect.value ? Number(yearSelect.value) : null,
     college: collegeSelect.value || null,
     department: departmentSelect.value || null,
   };
+  btnChat.disabled = true;
   try {
-    const { data } = await callApi(API.chat, {
+    const { data, raw } = await callApi(API.chat, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    chatResult.innerHTML = `<div class="hint" style="margin-top:8px;">${escapeHtml(data.answer)}</div>`;
+    renderChatResult(data);
+    chatRaw.textContent = JSON.stringify(raw, null, 2);
+    chatRawDetails.style.display = "block";
   } catch (err) {
+    chatResult.innerHTML = "";
     showError(chatResult, err);
+    if (err.raw) {
+      chatRaw.textContent = JSON.stringify(err.raw, null, 2);
+      chatRawDetails.style.display = "block";
+    }
+  } finally {
+    btnChat.disabled = false;
   }
+}
+
+function renderChatResult(data) {
+  const sources = data.sources && data.sources.length > 0
+    ? `<label>출처</label>` +
+      data.sources
+        .map((s) => `
+          <div class="ref-item">
+            <span>${escapeHtml(s.title)}${s.page ? " / p." + s.page : ""}</span>
+            <span>${s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.url)}</a>` : "-"}</span>
+          </div>`)
+        .join("")
+    : `<div class="hint">출처 없음</div>`;
+
+  chatResult.innerHTML = `
+    <div class="hint" style="margin-top:8px; white-space: pre-wrap;">${escapeHtml(data.answer)}</div>
+    ${sources}
+  `;
 }
 
 yearSelect.addEventListener("change", onYearChanged);
