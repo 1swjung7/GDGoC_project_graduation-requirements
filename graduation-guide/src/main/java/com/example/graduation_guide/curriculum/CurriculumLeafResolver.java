@@ -10,12 +10,10 @@ import static com.example.graduation_guide.curriculum.RequirementCode.*;
 /**
  * 학과 행에 입력된 코드 중 어느 것이 판정 대상("리프")이고, 어느 것이 참고용("합계"/조회 전용)인지 결정한다.
  * 교양·전공처럼 핵심/심화로 나뉜 학과와, 계(TOTAL)만 있는 학과를 같은 규칙으로 다루기 위한 로직이다.
- * DEEP_*, MINOR, DOUBLE_*는 기본 요건의 리프도 참고 항목도 아니며, 이수 유형을 선택했을 때만
+ * DEEP_*, MINOR, DOUBLE_*, TEACHING은 기본 요건의 리프도 참고 항목도 아니며, 이수 유형을 선택했을 때만
  * {@link #resolveTrackLeaves}를 통해 판정 대상이 된다.
  */
 public final class CurriculumLeafResolver {
-
-    private static final List<RequirementCode> REFERENCE_ONLY_CODES = List.of(TEACHING);
 
     private CurriculumLeafResolver() {
     }
@@ -44,12 +42,6 @@ public final class CurriculumLeafResolver {
             leaves.add(MAJOR_TOTAL);
         }
 
-        for (RequirementCode code : REFERENCE_ONLY_CODES) {
-            if (credits.containsKey(code)) {
-                reference.add(code);
-            }
-        }
-
         return new ResolvedRequirements(leaves, reference);
     }
 
@@ -62,6 +54,7 @@ public final class CurriculumLeafResolver {
             case DEEP -> resolveSplitOrTotal(curriculum, DEEP_CORE, DEEP_ADV, DEEP_TOTAL);
             case MINOR -> curriculum.credits().containsKey(MINOR) ? List.of(MINOR) : List.of();
             case DOUBLE -> resolveSplitOrTotal(curriculum, DOUBLE_CORE, DOUBLE_ADV, DOUBLE_TOTAL);
+            case TEACHING -> curriculum.credits().containsKey(TEACHING) ? List.of(TEACHING) : List.of();
         };
     }
 

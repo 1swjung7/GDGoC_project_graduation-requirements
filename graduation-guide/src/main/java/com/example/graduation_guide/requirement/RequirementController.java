@@ -51,8 +51,8 @@ public class RequirementController {
 
     @Operation(summary = "졸업요건 조회",
             description = "해당 입학년도·단과대·학과의 졸업요건을 조회합니다. inputFields는 FE가 입력칸을 그릴 기본 판정 대상 항목이고, " +
-                    "referenceItems는 판정에 쓰이지 않는 조회 전용 항목입니다(교직 등). " +
-                    "전공심화·부전공·복수전공 항목은 여기 포함되지 않으며 /api/tracks에서 별도로 조회합니다.")
+                    "referenceItems는 판정에 쓰이지 않는 조회 전용 항목입니다. " +
+                    "전공심화·부전공·복수전공·교직이수 항목은 여기 포함되지 않으며 /api/tracks에서 별도로 조회합니다.")
     @GetMapping("/api/requirements")
     public ApiResponse<RequirementsResponse> getRequirements(
             @Parameter(description = "입학년도 (2021~2025)", example = "2023") @RequestParam int year,

@@ -29,7 +29,7 @@ public class CheckService {
     private static final String BASE_NOTICE =
             "항목별 기준으로 판정하며 초과 학점은 다른 항목으로 이월되지 않습니다. 최종 확인은 학교 공식 안내를 따르세요.";
     private static final String NO_TRACK_NOTICE =
-            "전공심화·부전공·복수전공 요건은 반영되지 않았습니다.";
+            "전공심화·부전공·복수전공·교직이수 요건은 반영되지 않았습니다.";
 
     private final CurriculumRepository curriculumRepository;
 

@@ -6,7 +6,8 @@ package com.example.graduation_guide.curriculum;
 public enum Track {
     DEEP("전공심화"),
     MINOR("부전공"),
-    DOUBLE("복수전공");
+    DOUBLE("복수전공"),
+    TEACHING("교직이수");
 
     private final String label;
 

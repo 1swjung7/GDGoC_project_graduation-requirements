@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@Tag(name = "이수 유형 조회", description = "학과별로 선택 가능한 전공심화·부전공·복수전공 이수 유형과 그 요구 학점을 조회하는 API")
+@Tag(name = "이수 유형 조회", description = "학과별로 선택 가능한 전공심화·부전공·복수전공·교직이수 이수 유형과 그 요구 학점을 조회하는 API")
 @RestController
 public class TrackController {
 
@@ -22,7 +22,7 @@ public class TrackController {
     }
 
     @Operation(summary = "선택 가능한 이수 유형 조회",
-            description = "해당 학과에서 선택할 수 있는 이수 유형(전공심화/부전공/복수전공)과 유형별 판정 항목·기준 학점을 반환합니다. " +
+            description = "해당 학과에서 선택할 수 있는 이수 유형(전공심화/부전공/복수전공/교직이수)과 유형별 판정 항목·기준 학점을 반환합니다. " +
                     "선택 가능한 유형이 없으면 빈 배열을 반환합니다.")
     @GetMapping("/api/tracks")
     public ApiResponse<List<TrackResponseDto>> getTracks(

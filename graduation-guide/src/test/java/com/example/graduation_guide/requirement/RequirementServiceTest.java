@@ -122,7 +122,7 @@ class RequirementServiceTest {
     }
 
     @Test
-    void getRequirements_referenceItemsExcludeTrackCodes_butIncludeTeachingWhenPresent() {
+    void getRequirements_referenceItemsExcludeTrackCodes() {
         RequirementsResponse response = service.getRequirements(2023, "지식서비스공과대학", "컴퓨터공학과");
 
         List<RequirementCode> referenceCodes = response.referenceItems().stream()
@@ -132,13 +132,14 @@ class RequirementServiceTest {
         assertThat(referenceCodes).doesNotContain(
                 RequirementCode.DEEP_CORE, RequirementCode.DEEP_ADV, RequirementCode.DEEP_TOTAL,
                 RequirementCode.MINOR,
-                RequirementCode.DOUBLE_CORE, RequirementCode.DOUBLE_ADV, RequirementCode.DOUBLE_TOTAL);
+                RequirementCode.DOUBLE_CORE, RequirementCode.DOUBLE_ADV, RequirementCode.DOUBLE_TOTAL,
+                RequirementCode.TEACHING);
         assertThat(referenceCodes).contains(RequirementCode.MAJOR_TOTAL);
 
         RequirementsResponse humanities = service.getRequirements(2023, "인문과학대학", "");
         assertThat(humanities.referenceItems().stream()
                 .map(com.example.graduation_guide.requirement.dto.ReferenceItemDto::code))
-                .contains(RequirementCode.TEACHING);
+                .doesNotContain(RequirementCode.TEACHING);
     }
 
     @Test

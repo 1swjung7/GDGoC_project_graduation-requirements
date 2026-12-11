@@ -29,11 +29,11 @@ class TrackServiceTest {
     }
 
     @Test
-    void education2023_hasNoMinorTrack() {
+    void education2023_hasNoMinorTrack_butHasTeachingTrack() {
         List<TrackResponseDto> tracks = service.getTracks(2023, "사범대학", "");
 
         assertThat(tracks).extracting(TrackResponseDto::track)
-                .containsExactly(Track.DEEP, Track.DOUBLE);
+                .containsExactly(Track.DEEP, Track.DOUBLE, Track.TEACHING);
     }
 
     @Test

@@ -180,7 +180,7 @@ class CheckServiceTest {
         CheckResponse response = service.check(request);
 
         assertThat(response.track()).isNull();
-        assertThat(response.notice()).contains("전공심화·부전공·복수전공 요건은 반영되지 않았습니다.");
+        assertThat(response.notice()).contains("전공심화·부전공·복수전공·교직이수 요건은 반영되지 않았습니다.");
     }
 
     @Test
@@ -189,7 +189,30 @@ class CheckServiceTest {
 
         CheckResponse response = service.check(request);
 
-        assertThat(response.notice()).doesNotContain("전공심화·부전공·복수전공 요건은 반영되지 않았습니다.");
+        assertThat(response.notice()).doesNotContain("전공심화·부전공·복수전공·교직이수 요건은 반영되지 않았습니다.");
+    }
+
+    @Test
+    void teachingTrackSelected_appendsTeachingItemAfterBaseItems_andCountsTowardOverallMet() {
+        // 인문과학대학 2023에는 TEACHING 트랙이 있다.
+        CheckRequest request = new CheckRequest(2023, "인문과학대학", "", "TEACHING",
+                Map.of("LIB_COMMON", 15, "LIB_CORE", 15, "LIB_CAREER", 3, "MAJOR_CORE", 27, "MAJOR_ADV", 21,
+                        "TEACHING", 22),
+                130);
+
+        CheckResponse response = service.check(request);
+
+        assertThat(response.track()).isEqualTo("TEACHING");
+        assertThat(response.results()).extracting(r -> r.code().name())
+                .containsExactly("LIB_COMMON", "LIB_CORE", "LIB_CAREER", "MAJOR_CORE", "MAJOR_ADV", "TEACHING");
+        assertThat(response.overallMet()).isTrue();
+
+        // TEACHING 부족분이 있으면 overallMet에 반영되어야 한다.
+        CheckRequest shortRequest = new CheckRequest(2023, "인문과학대학", "", "TEACHING",
+                Map.of("LIB_COMMON", 15, "LIB_CORE", 15, "LIB_CAREER", 3, "MAJOR_CORE", 27, "MAJOR_ADV", 21,
+                        "TEACHING", 10),
+                130);
+        assertThat(service.check(shortRequest).overallMet()).isFalse();
     }
 
     @Test

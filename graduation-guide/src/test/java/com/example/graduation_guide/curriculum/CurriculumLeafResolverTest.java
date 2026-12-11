@@ -92,7 +92,7 @@ class CurriculumLeafResolverTest {
         ResolvedRequirements resolved = CurriculumLeafResolver.resolveLeaves(curriculum(credits));
 
         assertThat(resolved.leaves()).containsExactly(LIB_TOTAL, MAJOR_TOTAL);
-        assertThat(resolved.referenceItems()).containsExactly(TEACHING);
+        assertThat(resolved.referenceItems()).isEmpty();
     }
 
     @Test
@@ -124,6 +124,17 @@ class CurriculumLeafResolverTest {
 
         assertThat(CurriculumLeafResolver.resolveTrackLeaves(curriculum(credits), Track.MINOR)).isEmpty();
         assertThat(CurriculumLeafResolver.resolveTrackLeaves(curriculum(credits), Track.DOUBLE)).isEmpty();
+        assertThat(CurriculumLeafResolver.resolveTrackLeaves(curriculum(credits), Track.TEACHING)).isEmpty();
+    }
+
+    @Test
+    void resolveTrackLeaves_teaching_usesTeachingAsLeafWhenPresent() {
+        Map<RequirementCode, Integer> credits = new LinkedHashMap<>();
+        credits.put(TEACHING, 22);
+
+        List<RequirementCode> leaves = CurriculumLeafResolver.resolveTrackLeaves(curriculum(credits), Track.TEACHING);
+
+        assertThat(leaves).containsExactly(TEACHING);
     }
 
     @Test
@@ -131,11 +142,13 @@ class CurriculumLeafResolverTest {
         Map<RequirementCode, Integer> credits = new LinkedHashMap<>();
         credits.put(DEEP_TOTAL, 24);
         credits.put(MINOR, 21);
+        credits.put(TEACHING, 22);
 
         Map<Track, List<RequirementCode>> available = CurriculumLeafResolver.resolveAvailableTracks(curriculum(credits));
 
-        assertThat(available).containsOnlyKeys(Track.DEEP, Track.MINOR);
+        assertThat(available).containsOnlyKeys(Track.DEEP, Track.MINOR, Track.TEACHING);
         assertThat(available.get(Track.DEEP)).containsExactly(DEEP_TOTAL);
         assertThat(available.get(Track.MINOR)).containsExactly(MINOR);
+        assertThat(available.get(Track.TEACHING)).containsExactly(TEACHING);
     }
 }
