@@ -28,7 +28,7 @@
 - **화면별 예외 처리 및 UX 개선**:
   - `App.js`: `/api/health`·`/api/codes` 호출을 `graduationApi.js`로 통합하고, 데모 로그인 상태(`localStorage`)에 따른 화면 이동 분기 처리
   - `ResultDashboard`: 남은 학점·졸업 학점 진행률·체크리스트 중심의 2단 대시보드로 개편
-  - `SourceCollection`: `전체 학번`/개별 학번 선택 드롭다운, 키워드 검색, 즐겨찾기(`localStorage`), 학교 공식 사이트 바로가기 추가
+  - `SourceCollection`: `전체 학번`/개별 학번 선택 드롭다운, `2022학년도` 항목 보완 및 `적용 학번` 표기 정리, 키워드 검색·즐겨찾기(`localStorage`)·학교 공식 사이트 바로가기 추가, `원문 보기` 클릭 시 `public/docs/` 내 교육과정 편성표 이미지(`2021-2022`, `2023`, `2024`, `2025`)를 화면 중앙 플로팅 모달(`createPortal`)로 표시
   - `ChatbotModal`: 추천 질문 칩 3종, 질문 길이 제한(`4,000자`), 응답 대기 안내 문구 및 근거 규정 칩 UI 적용
 
 **협의 필요**
@@ -48,7 +48,7 @@
 3. **판정 결과 대시보드 (`ResultDashboard`)**
    - 졸업까지 남은 학점, 나의 졸업 학점 진행률(`%`), 영역별 충족 여부 체크리스트 시각화
 4. **자료 모아보기 (`SourceCollection`)**
-   - `전체 학번` 및 개별 학번별 공식 졸업가이드·학칙 문서 조회
+   - `전체 학번` 및 개별 학번(`2021`~`2025`)별 공식 졸업가이드·학칙 문서 조회 및 `원문 보기` 이미지 플로팅 모달 제공
    - 키워드 검색, 카테고리 탭(`전체`·`졸업 요건`·`교육 과정`·`학사 규정`·`즐겨찾기`), 학교 공식 사이트 바로가기 제공
 5. **AI 졸업요건 챗봇 (`ChatbotModal`)**
    - 추천 질문 칩 및 자연어 질문 입력(`POST /api/chat`), 현재 선택된 학적 정보 자동 연동
@@ -64,6 +64,8 @@
 - **Design & Collaboration**: Figma, Git / GitHub, Notion
 
 ```text
+public/
+└── docs/                       # 학번별 교육과정 편성표 이미지 (2021-2022, 2023, 2024, 2025)
 src/
 ├── api/
 │   └── graduationApi.js        # REST API 10종 호출 및 공통 응답/에러 처리
@@ -72,7 +74,7 @@ src/
 │   ├── ConditionSelector.jsx   # 1. 학적 정보 입력 (연쇄 드롭다운·이수유형)
 │   ├── RequirementTable.jsx    # 2. 이수 학점 입력 및 총 학점 자동 합산
 │   ├── ResultDashboard.jsx     # 3. 졸업요건 판정 결과 2단 대시보드
-│   ├── SourceCollection.jsx    # 4. 공식 자료 모아보기 (검색·필터·즐겨찾기)
+│   ├── SourceCollection.jsx    # 4. 공식 자료 모아보기 (검색·필터·즐겨찾기·이미지 모달)
 │   └── ChatbotModal.jsx        # 5. AI 졸업요건 챗봇 플로팅 버튼 및 모달
 ├── App.js                      # 단계 전환, 전역 상태, 데모 로그인 및 반응형 내비게이션
 └── App.css                     # 피그마 디자인 시스템 및 PC/모바일 반응형 스타일
