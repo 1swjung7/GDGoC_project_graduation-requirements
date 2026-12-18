@@ -7,7 +7,6 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
   const [departments, setDepartments] = useState([]);
   const [tracks, setTracks] = useState([]);
 
-  // 모든 선택값의 기본값을 빈 문자열('')로 두어 '-- 선택 --'이 먼저 보이도록 설정
   const [selectedYear, setSelectedYear] = useState('');
   const [selectedCollege, setSelectedCollege] = useState('');
   const [hasDepartments, setHasDepartments] = useState(true);
@@ -17,7 +16,7 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
 
   const [isLoading, setIsLoading] = useState(false);
 
-  // 1. 초기 진입 시 입학년도 목록만 불러오기 (자동 선택 없음)
+  // 1. 초기 진입 시 입학년도 목록 불러오기
   useEffect(() => {
     let isMounted = true;
     graduationApi
@@ -39,7 +38,7 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
     };
   }, [onError]);
 
-  // 2. 입학년도 변경 시 -> 단과대·학과·이수유형을 모두 초기화
+  // 2. 입학년도 변경 시 -> 단과대·학과·이수유형 초기화
   const handleYearChange = async (e) => {
     const newYear = e.target.value;
     setSelectedYear(newYear);
@@ -96,7 +95,6 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
         const deptList = await graduationApi.getDepartments(selectedYear, newCollege);
         setDepartments(Array.isArray(deptList) ? deptList : []);
       } else {
-        // 학과가 없는 단과대는 바로 이수 유형 목록 조회
         const trackList = await graduationApi.getTracks(selectedYear, newCollege, '');
         const validTracks = (Array.isArray(trackList) ? trackList : []).filter(
           (t) => t.track !== 'NONE'
@@ -112,7 +110,7 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
     }
   };
 
-  // 4. 학과 변경 시 -> 이수유형 초기화 후 해당 학과의 이수유형 조회
+  // 4. 학과 변경 시 -> 이수유형 조회
   const handleDepartmentChange = async (e) => {
     const newDept = e.target.value;
     setSelectedDepartment(newDept);
@@ -174,6 +172,7 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
           college: selectedCollege,
           department: deptParam,
           track: finalTrack,
+          trackLabel: matchedTrack?.label || '',
         },
       });
     } catch (err) {
@@ -191,65 +190,37 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
     !isTracksLoaded ||
     (tracks.length > 0 && !selectedTrack);
 
-  const labelStyle = {
-    display: 'block',
-    fontSize: '13px',
-    fontWeight: 600,
-    marginBottom: '5px',
-    color: '#374151',
-  };
-
-  const selectStyle = {
-    width: '100%',
-    padding: '9px 12px',
-    borderRadius: '8px',
-    border: '1px solid #d1d5db',
-    fontSize: '14px',
-    backgroundColor: '#ffffff',
-  };
-
-  const placeholderBoxStyle = {
-    padding: '9px 12px',
-    borderRadius: '8px',
-    border: '1px solid #e5e7eb',
-    backgroundColor: '#f3f4f6',
-    color: '#6b7280',
-    fontSize: '13px',
-  };
-
   return (
     <div className="card">
-      <h2 className="card-title" style={{ marginBottom: '12px' }}>
-        <span>🎯</span> 1. 학적 조건 선택
-      </h2>
+      <div className="form-card-header">
+        <h2 className="form-card-title">학적 정보 입력</h2>
+        <p className="form-card-subtitle">정확한 판정을 위해 정보를 입력해 주세요.</p>
+      </div>
 
-      <form
-        onSubmit={handleSubmit}
-        style={{ display: 'flex', flexDirection: 'column', gap: '11px' }}
-      >
+      <form onSubmit={handleSubmit} className="condition-form">
         {/* 1) 입학년도 */}
-        <div>
-          <label htmlFor="select-year" style={labelStyle}>
-            입학년도 (교육과정 적용연도)
+        <div className="condition-row">
+          <label htmlFor="select-year" className="condition-label">
+            입학년도
           </label>
           <select
             id="select-year"
             value={selectedYear}
             onChange={handleYearChange}
-            style={selectStyle}
+            className="condition-select"
           >
             <option value="">-- 입학년도 선택 --</option>
             {years.map((y) => (
               <option key={y} value={y}>
-                {y}학번
+                {y}
               </option>
             ))}
           </select>
         </div>
 
         {/* 2) 단과대학 */}
-        <div>
-          <label htmlFor="select-college" style={labelStyle}>
+        <div className="condition-row">
+          <label htmlFor="select-college" className="condition-label">
             단과대학
           </label>
           <select
@@ -257,10 +228,7 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
             value={selectedCollege}
             onChange={handleCollegeChange}
             disabled={!selectedYear}
-            style={{
-              ...selectStyle,
-              backgroundColor: !selectedYear ? '#f3f4f6' : '#ffffff',
-            }}
+            className="condition-select"
           >
             <option value="">
               {selectedYear ? '-- 단과대학 선택 --' : '입학년도를 먼저 선택하세요'}
@@ -278,21 +246,17 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
           </select>
         </div>
 
-        {/* 3) 학과(부) */}
-        <div>
-          <label htmlFor="select-department" style={labelStyle}>
-            학과(부)
+        {/* 3) 학과 */}
+        <div className="condition-row">
+          <label htmlFor="select-department" className="condition-label">
+            학과
           </label>
           <select
             id="select-department"
             value={selectedDepartment}
             onChange={handleDepartmentChange}
             disabled={!selectedCollege || !hasDepartments}
-            style={{
-              ...selectStyle,
-              backgroundColor:
-                !selectedCollege || !hasDepartments ? '#f3f4f6' : '#ffffff',
-            }}
+            className="condition-select"
           >
             <option value="">
               {!selectedCollege
@@ -312,12 +276,12 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
           </select>
         </div>
 
-        {/* 4) 이수 유형 (테두리 없는 라디오 버튼) */}
-        <div>
-          <span style={labelStyle}>이수 유형</span>
+        {/* 4) 이수유형 */}
+        <div className="condition-row condition-row-top">
+          <span className="condition-label">이수유형</span>
 
           {!isTracksLoaded ? (
-            <div style={placeholderBoxStyle}>
+            <div className="condition-placeholder-box">
               {!selectedCollege
                 ? '단과대학을 먼저 선택하세요'
                 : hasDepartments && !selectedDepartment
@@ -325,34 +289,19 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
                 : '이수 유형 불러오는 중...'}
             </div>
           ) : tracks.length === 0 ? (
-            <div style={placeholderBoxStyle}>해당 없음 (단일전공 기준)</div>
+            <div className="condition-placeholder-box">해당 없음 (단일전공 기준)</div>
           ) : (
             <div
               role="radiogroup"
-              aria-label="이수 유형"
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                gap: '16px',
-                padding: '6px 2px',
-              }}
+              aria-label="이수유형"
+              className="track-radio-group"
             >
               {tracks.map((t) => {
                 const isSelected = selectedTrack === t.track;
                 return (
                   <label
                     key={t.track}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      color: isSelected ? '#6d28d9' : '#374151',
-                      fontSize: '14px',
-                      fontWeight: isSelected ? 600 : 400,
-                      cursor: 'pointer',
-                      whiteSpace: 'nowrap',
-                    }}
+                    className={`track-radio-item ${isSelected ? 'selected' : ''}`}
                   >
                     <input
                       type="radio"
@@ -360,15 +309,12 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
                       value={t.track}
                       checked={isSelected}
                       onChange={(e) => setSelectedTrack(e.target.value)}
-                      style={{
-                        margin: 0,
-                        width: '16px',
-                        height: '16px',
-                        accentColor: '#7c3aed',
-                        cursor: 'pointer',
-                      }}
+                      className="track-radio-input"
                     />
-                    <span>{t.label}</span>
+                    <span className="track-radio-circle" aria-hidden="true">
+                      <span className="track-radio-dot" />
+                    </span>
+                    <span className="track-radio-text">{t.label}</span>
                   </label>
                 );
               })}
@@ -380,9 +326,9 @@ export default function ConditionSelector({ onRequirementsLoaded, onError }) {
           type="submit"
           className="btn btn-primary"
           disabled={isSubmitDisabled}
-          style={{ marginTop: '4px', padding: '11px' }}
+          style={{ marginTop: '12px', padding: '10px 16px' }}
         >
-          {isLoading ? '요건 불러오는 중...' : '졸업 요건 조회하기'}
+          {isLoading ? '요건 불러오는 중...' : '입력 완료'}
         </button>
       </form>
     </div>

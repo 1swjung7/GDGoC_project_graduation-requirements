@@ -14,10 +14,8 @@ export default function RequirementTable({
 
   if (!requirementsData) return null;
 
-  const allInputFields = [
-    ...(requirementsData.inputFields || []),
-    ...trackItems,
-  ];
+  const commonFields = requirementsData.inputFields || [];
+  const allInputFields = [...commonFields, ...trackItems];
 
   // 세부 항목 학점 합계 + 기타 학점 = 총 취득 학점 자동 계산
   const itemsSum = allInputFields.reduce((sum, field) => {
@@ -87,195 +85,138 @@ export default function RequirementTable({
     }
   };
 
-  const inputStyle = {
-    width: '72px',
-    padding: '6px 8px',
-    textAlign: 'right',
-    borderRadius: '6px',
-    border: '1px solid var(--border)',
-    fontSize: '14px',
-  };
+  const trackTitle = condition?.trackLabel || '선택 이수 유형';
 
   return (
-    <div className="card">
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '8px',
-          marginBottom: '10px',
-        }}
-      >
-        <h2 style={{ fontSize: '16px', fontWeight: 'bold', margin: 0 }}>
-          2. 취득 학점 입력
-        </h2>
-        <span style={{ fontSize: '12px', color: 'var(--text-muted)', textAlign: 'right' }}>
-          {condition?.department || requirementsData.college} (총 {requirementsData.totalCredits}학점)
-        </span>
+    <div className="card credit-card-wide">
+      <div className="form-card-header">
+        <div className="credit-header-row">
+          <h2 className="form-card-title">이수 학점 입력</h2>
+          <span className="credit-dept-badge">
+            {condition?.department || requirementsData.college} · 총{' '}
+            {requirementsData.totalCredits}학점 기준
+          </span>
+        </div>
+        <p className="form-card-subtitle">정확한 판정을 위해 정보를 입력해 주세요.</p>
       </div>
 
       <form onSubmit={handleSubmit}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '10px' }}>
-          <thead>
-            <tr
-              style={{
-                borderBottom: '2px solid var(--border)',
-                textAlign: 'left',
-                fontSize: '12px',
-                color: 'var(--text-muted)',
-              }}
-            >
-              <th style={{ padding: '6px 4px' }}>구분 항목</th>
-              <th style={{ padding: '6px 4px', textAlign: 'center' }}>기준</th>
-              <th style={{ padding: '6px 4px', textAlign: 'right' }}>취득 학점</th>
-            </tr>
-          </thead>
-          <tbody>
-            {allInputFields.map((field) => (
-              <tr key={field.code} style={{ borderBottom: '1px solid var(--border)' }}>
-                <td style={{ padding: '6px 4px', fontSize: '13.5px', fontWeight: 500 }}>
-                  {field.label}
-                </td>
-                <td
-                  style={{
-                    padding: '6px 4px',
-                    textAlign: 'center',
-                    fontSize: '13px',
-                    color: 'var(--text-muted)',
-                  }}
-                >
-                  {field.required}학점
-                </td>
-                <td style={{ padding: '6px 4px', textAlign: 'right' }}>
+        <div className="credit-columns">
+          {/* 왼쪽 열: 공통 항목 + 기타 학점 */}
+          <div className="credit-col">
+            <h3 className="credit-section-title">공통</h3>
+
+            <div className="credit-field-list">
+              {commonFields.map((field) => (
+                <div key={field.code} className="credit-field-row">
+                  <div className="credit-field-label-wrap">
+                    <span className="credit-field-label">{field.label}</span>
+                    <span className="credit-field-sub">기준 {field.required}학점</span>
+                  </div>
+                  <div className="credit-input-group">
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="0"
+                      value={completed[field.code] ?? ''}
+                      onChange={(e) => handleCreditChange(field.code, e.target.value)}
+                      onFocus={(e) => e.target.select()}
+                      className="credit-input"
+                    />
+                    <span className="credit-unit">학점</span>
+                  </div>
+                </div>
+              ))}
+
+              {/* 기타 학점 */}
+              <div className="credit-field-row">
+                <div className="credit-field-label-wrap">
+                  <span className="credit-field-label">기타 학점</span>
+                  <span className="credit-field-sub">일반교양 · 일반선택 등</span>
+                </div>
+                <div className="credit-input-group">
                   <input
                     type="number"
                     min="0"
                     placeholder="0"
-                    value={completed[field.code] ?? ''}
-                    onChange={(e) => handleCreditChange(field.code, e.target.value)}
+                    value={otherCredits}
+                    onChange={(e) => handleOtherCreditsChange(e.target.value)}
                     onFocus={(e) => e.target.select()}
-                    style={inputStyle}
+                    className="credit-input"
                   />
-                </td>
-              </tr>
-            ))}
-
-            {/* 기타 학점 입력행 (일반교양, 일반선택 등) */}
-            <tr style={{ borderBottom: '1px solid var(--border)' }}>
-              <td style={{ padding: '6px 4px', fontSize: '13.5px', fontWeight: 500 }}>
-                <span>기타 학점</span>
-                <span
-                  style={{
-                    display: 'block',
-                    fontSize: '11px',
-                    fontWeight: 400,
-                    color: 'var(--text-muted)',
-                  }}
-                >
-                  일반교양 · 일반선택 등
-                </span>
-              </td>
-              <td
-                style={{
-                  padding: '6px 4px',
-                  textAlign: 'center',
-                  fontSize: '13px',
-                  color: 'var(--text-muted)',
-                }}
-              >
-                -
-              </td>
-              <td style={{ padding: '6px 4px', textAlign: 'right' }}>
-                <input
-                  type="number"
-                  min="0"
-                  placeholder="0"
-                  value={otherCredits}
-                  onChange={(e) => handleOtherCreditsChange(e.target.value)}
-                  onFocus={(e) => e.target.select()}
-                  style={inputStyle}
-                />
-              </td>
-            </tr>
-
-            {/* 자동 산출된 총 취득 학점 표시행 */}
-            <tr style={{ background: '#FAF5FF', borderTop: '2px solid var(--primary-light)' }}>
-              <td
-                style={{
-                  padding: '8px 4px',
-                  fontSize: '13.5px',
-                  fontWeight: 'bold',
-                  color: 'var(--primary)',
-                }}
-              >
-                총 취득 학점 (자동 합산)
-              </td>
-              <td
-                style={{
-                  padding: '8px 4px',
-                  textAlign: 'center',
-                  fontSize: '13.5px',
-                  fontWeight: 'bold',
-                  color: 'var(--primary)',
-                }}
-              >
-                {requirementsData.totalCredits}학점
-              </td>
-              <td
-                style={{
-                  padding: '8px 4px',
-                  textAlign: 'right',
-                  fontSize: '15px',
-                  fontWeight: 'bold',
-                  color: 'var(--primary)',
-                }}
-              >
-                {calculatedTotalCredits}학점
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        {/* 기타 학점 및 중복 인정 안내 문구 */}
-        <div
-          style={{
-            marginBottom: '10px',
-            fontSize: '11.5px',
-            color: 'var(--text-muted)',
-            lineHeight: 1.4,
-          }}
-        >
-          ※ 일반교양·일반선택 학점을 <b>기타 학점</b>에 입력하면 총 학점이 자동 합산됩니다. (중복 인정 학점은 총 학점에 1회만 반영)
-        </div>
-
-        {/* 참고용 항목 */}
-        {requirementsData.referenceItems?.length > 0 && (
-          <div
-            style={{
-              marginBottom: '12px',
-              padding: '8px 10px',
-              background: '#F8F9FA',
-              borderRadius: '8px',
-              fontSize: '11.5px',
-              color: 'var(--text-muted)',
-            }}
-          >
-            <strong>📌 참고 항목:</strong>{' '}
-            {requirementsData.referenceItems
-              .map((ref) => `${ref.label} (${ref.credits}학점)`)
-              .join(' · ')}
+                  <span className="credit-unit">학점</span>
+                </div>
+              </div>
+            </div>
           </div>
-        )}
 
-        <button
-          type="submit"
-          className="btn btn-primary"
-          disabled={loading}
-          style={{ width: '100%', padding: '11px', fontSize: '14px' }}
-        >
-          {loading ? '판정 중...' : '졸업 요건 판정하기'}
-        </button>
+          {/* 오른쪽 열: 이수 유형별 항목 + 총 취득 학점 + 판정 버튼 */}
+          <div className="credit-col credit-col-right">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              <h3 className="credit-section-title">{trackTitle}</h3>
+
+              {trackItems.length > 0 ? (
+                <div className="credit-field-list">
+                  {trackItems.map((field) => (
+                    <div key={field.code} className="credit-field-row">
+                      <div className="credit-field-label-wrap">
+                        <span className="credit-field-label">{field.label}</span>
+                        <span className="credit-field-sub">기준 {field.required}학점</span>
+                      </div>
+                      <div className="credit-input-group">
+                        <input
+                          type="number"
+                          min="0"
+                          placeholder="0"
+                          value={completed[field.code] ?? ''}
+                          onChange={(e) => handleCreditChange(field.code, e.target.value)}
+                          onFocus={(e) => e.target.select()}
+                          className="credit-input"
+                        />
+                        <span className="credit-unit">학점</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="credit-ref-box">
+                  선택한 이수 유형의 추가 입력 항목이 없습니다.
+                </div>
+              )}
+
+              {/* 자동 합산된 총 취득 학점 */}
+              <div className="credit-summary-box">
+                <span className="credit-summary-label">총 취득 학점 (자동 합산)</span>
+                <span className="credit-summary-value">
+                  {calculatedTotalCredits} / {requirementsData.totalCredits}학점
+                </span>
+              </div>
+
+              {requirementsData.referenceItems?.length > 0 && (
+                <div className="credit-ref-box">
+                  <strong>참고 항목:</strong>{' '}
+                  {requirementsData.referenceItems
+                    .map((ref) => `${ref.label} (${ref.credits}학점)`)
+                    .join(' · ')}
+                </div>
+              )}
+
+              <p className="credit-notice-text">
+                ※ 일반교양·일반선택 학점을 <b>기타 학점</b>에 입력하면 총 학점이 자동
+                합산됩니다. (중복 인정 학점은 총 학점에 1회만 반영)
+              </p>
+            </div>
+
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={loading}
+              style={{ marginTop: '20px', padding: '10px 16px' }}
+            >
+              {loading ? '판정 중...' : '판정하기'}
+            </button>
+          </div>
+        </div>
       </form>
     </div>
   );
