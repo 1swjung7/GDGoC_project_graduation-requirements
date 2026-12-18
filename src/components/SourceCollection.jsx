@@ -1,9 +1,77 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { graduationApi } from '../api/graduationApi';
 import fileBlankImg from '../assets/file-blank.png';
 import externalLinkImg from '../assets/external-link.png';
 import starImg from '../assets/star.png';
 import starFilledImg from '../assets/star-filled.png';
+
+// 문서 제목/연도에 맞는 로컬 이미지 경로 매핑 (public/docs/ 폴더 기준)
+function resolveLocalImage(doc) {
+  const title = doc?.title || '';
+  const yearFrom = Number(doc?.yearFrom);
+  const yearTo = Number(doc?.yearTo);
+
+  if (title.includes('2025') || yearFrom === 2025) return '/docs/2025.png';
+  if (title.includes('2024') || yearFrom === 2024) return '/docs/2024.png';
+  if (title.includes('2023') || yearFrom === 2023) return '/docs/2023.png';
+  if (
+    title.includes('2021') ||
+    title.includes('2022') ||
+    yearFrom === 2021 ||
+    yearFrom === 2022 ||
+    yearTo === 2022
+  ) {
+    return '/docs/2021-2022.png';
+  }
+  return null;
+}
+
+function normalizeAndSortSources(rawList, selectedYear) {
+  const seen = new Set();
+  const list = [];
+
+  (rawList || []).forEach((doc) => {
+    if (!doc) return;
+    const normalized = {
+      ...doc,
+      imageUrl: resolveLocalImage(doc),
+    };
+    const key = `${normalized.title || ''}|${normalized.yearFrom || ''}|${normalized.yearTo || ''}|${normalized.page ?? ''}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      list.push(normalized);
+    }
+  });
+
+  // 백엔드가 2021~2022를 하나로 묶어 내려주는 경우 2022학년도 항목 별도 보완
+  const has2022Entry = list.some(
+    (doc) =>
+      (doc.title || '').includes('2022') ||
+      (Number(doc.yearFrom) === 2022 && Number(doc.yearTo) === 2022)
+  );
+  const base2021Doc = list.find(
+    (doc) => Number(doc.yearFrom) <= 2022 && Number(doc.yearTo) >= 2022
+  );
+
+  if (!has2022Entry && base2021Doc && (selectedYear === 'ALL' || selectedYear === '2022')) {
+    const doc2022 = {
+      ...base2021Doc,
+      title: '2022학년도 성신여자대학교 교육과정 편성표 (졸업이수요건)',
+      yearFrom: 2022,
+      yearTo: 2022,
+    };
+    doc2022.imageUrl = resolveLocalImage(doc2022);
+    list.push(doc2022);
+  }
+
+  // 최신 학년도 순(2025 -> 2024 -> 2023 -> 2022 -> 2021) 정렬
+  return list.sort((a, b) => {
+    const yearDiff = Number(b.yearFrom || 0) - Number(a.yearFrom || 0);
+    if (yearDiff !== 0) return yearDiff;
+    return String(a.title || '').localeCompare(String(b.title || ''));
+  });
+}
 
 export default function SourceCollection({ condition, onBack }) {
   const [years, setYears] = useState([]);
@@ -14,6 +82,9 @@ export default function SourceCollection({ condition, onBack }) {
   const [activeTab, setActiveTab] = useState('ALL');
   const [searchInput, setSearchInput] = useState('');
   const [appliedKeyword, setAppliedKeyword] = useState('');
+  const [previewDoc, setPreviewDoc] = useState(null);
+  const [imageLoadError, setImageLoadError] = useState(false);
+
   const [bookmarks, setBookmarks] = useState(() => {
     try {
       const saved = localStorage.getItem('grandly_bookmarked_sources');
@@ -25,7 +96,6 @@ export default function SourceCollection({ condition, onBack }) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // 외부에서 학적 정보가 선택/변경되면 기준 학번 동기화
   useEffect(() => {
     if (condition?.year) {
       setSelectedYear(String(condition.year));
@@ -34,7 +104,6 @@ export default function SourceCollection({ condition, onBack }) {
     }
   }, [condition?.year]);
 
-  // 지원 입학년도 목록 불러오기
   useEffect(() => {
     let isMounted = true;
     graduationApi
@@ -45,16 +114,13 @@ export default function SourceCollection({ condition, onBack }) {
           setYears(sorted);
         }
       })
-      .catch(() => {
-        // 연도 목록 조회 실패 시 아래 출처 조회에서 에러 안내
-      });
+      .catch(() => {});
 
     return () => {
       isMounted = false;
     };
   }, []);
 
-  // 선택된 학번(또는 전체 학번) 기준으로 공식 출처 문서 불러오기
   useEffect(() => {
     let isMounted = true;
 
@@ -76,34 +142,22 @@ export default function SourceCollection({ condition, onBack }) {
             targetYears.map((y) => graduationApi.getSources(y))
           );
 
-          const merged = [];
-          const seen = new Set();
-          results.flat().forEach((doc) => {
-            if (!doc) return;
-            const key = `${doc.title || ''}|${doc.yearFrom || ''}|${doc.yearTo || ''}|${
-              doc.page ?? ''
-            }|${doc.url || ''}`;
-            if (!seen.has(key)) {
-              seen.add(key);
-              merged.push(doc);
-            }
-          });
-
-          if (isMounted) setSources(merged);
+          const normalized = normalizeAndSortSources(results.flat(), 'ALL');
+          if (isMounted) setSources(normalized);
         } else {
           const data = await graduationApi.getSources(selectedYear);
-          if (isMounted) {
-            setSources(Array.isArray(data) ? data : []);
-          }
+          const normalized = normalizeAndSortSources(
+            Array.isArray(data) ? data : [],
+            selectedYear
+          );
+          if (isMounted) setSources(normalized);
         }
       } catch (err) {
         if (isMounted) {
           setError(err.message || '공식 출처 문서를 불러오지 못했습니다.');
         }
       } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
+        if (isMounted) setIsLoading(false);
       }
     };
 
@@ -153,6 +207,11 @@ export default function SourceCollection({ condition, onBack }) {
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     setAppliedKeyword(searchInput);
+  };
+
+  const handleOpenPreview = (doc) => {
+    setImageLoadError(false);
+    setPreviewDoc(doc);
   };
 
   const countByTab = {
@@ -307,6 +366,8 @@ export default function SourceCollection({ condition, onBack }) {
             {filteredSources.map((doc, idx) => {
               const title = doc.title || '';
               const isBookmarked = bookmarks.includes(title);
+              const canOpen = Boolean(doc.imageUrl || doc.url);
+
               return (
                 <div key={`${title}-${idx}`} className="source-doc-row">
                   <div className="source-doc-left">
@@ -315,20 +376,18 @@ export default function SourceCollection({ condition, onBack }) {
                     </div>
                     <div>
                       <div className="source-doc-title">{title}</div>
-                      <div className="source-doc-meta">
-                        적용 학번: {doc.yearFrom}학번 ~ {doc.yearTo}학번
-                        {doc.page ? ` · p.${doc.page}` : ''}
-                      </div>
+                      {doc.page && (
+                        <div className="source-doc-meta">p.{doc.page}</div>
+                      )}
                     </div>
                   </div>
 
                   <div className="source-doc-actions">
-                    {doc.url ? (
-                      <a
-                        href={doc.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                    {canOpen ? (
+                      <button
+                        type="button"
                         className="source-view-btn"
+                        onClick={() => handleOpenPreview(doc)}
                       >
                         <span>원문 보기</span>
                         <img
@@ -336,10 +395,10 @@ export default function SourceCollection({ condition, onBack }) {
                           alt=""
                           style={{ width: '14px', height: '14px' }}
                         />
-                      </a>
+                      </button>
                     ) : (
                       <span style={{ fontSize: '12px', color: '#8c9499' }}>
-                        링크 없음
+                        자료 없음
                       </span>
                     )}
 
@@ -361,6 +420,74 @@ export default function SourceCollection({ condition, onBack }) {
           </div>
         )}
       </section>
+
+      {/* 원문 이미지 미리보기 모달 (항상 화면 정중앙 플로팅) */}
+      {previewDoc &&
+        createPortal(
+          <div
+            className="source-preview-backdrop"
+            onClick={() => setPreviewDoc(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="원문 미리보기"
+          >
+            <div
+              className="source-preview-modal"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="source-preview-header">
+                <div>
+                  <h4 className="source-preview-title">{previewDoc.title}</h4>
+                  {previewDoc.page && (
+                    <span className="source-preview-meta">
+                      p.{previewDoc.page}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="source-preview-close"
+                  onClick={() => setPreviewDoc(null)}
+                  aria-label="닫기"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="source-preview-body">
+                {previewDoc.imageUrl && !imageLoadError ? (
+                  <img
+                    src={previewDoc.imageUrl}
+                    alt={previewDoc.title}
+                    className="source-preview-image"
+                    onError={() => setImageLoadError(true)}
+                  />
+                ) : (
+                  <div className="empty-state" style={{ padding: '40px 20px' }}>
+                    표시할 이미지 파일({previewDoc.imageUrl || '미등록'})이 아직 등록되지 않았습니다.
+                    <br />
+                    <code>public/docs/</code> 폴더에 해당 이미지를 추가해 주세요.
+                  </div>
+                )}
+              </div>
+
+              {previewDoc.url && (
+                <div className="source-preview-footer">
+                  <a
+                    href={previewDoc.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary"
+                    style={{ width: 'auto' }}
+                  >
+                    외부 원문 링크 열기 ↗
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
