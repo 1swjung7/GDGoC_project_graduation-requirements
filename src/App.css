@@ -32,7 +32,7 @@
   right: -140px;
   width: 960px;
   height: 960px;
-  opacity: 0.7;
+  opacity: 0.85;
   pointer-events: none;
   z-index: 0;
 }
@@ -48,8 +48,8 @@
   inset: 0;
   top: 68px;
   background: rgba(255, 255, 255, 0.01);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
   pointer-events: none;
   z-index: 0;
 }
@@ -73,7 +73,7 @@
 .navbar-left {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
 }
 
 .brand-logo-btn {
@@ -103,8 +103,8 @@
 .desktop-nav-links {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding-left: 16px;
+  gap: 12px;
+  padding-left: 4px;
 }
 
 .nav-link-btn {
@@ -154,22 +154,22 @@
   font-weight: 700;
 }
 
-.login-btn {
-  height: 36px;
-  padding: 8px 16px;
-  background: var(--primary);
-  color: #ffffff;
+/* 모바일 전용 우측 상단 자료 모아보기(보라색 폴더 아이콘) 버튼 */
+.mobile-source-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
   border: none;
-  border-radius: 35px;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 20px;
+  background: transparent;
+  color: var(--primary);
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: color 0.15s ease, transform 0.1s ease;
 }
 
-.login-btn:hover {
-  background: var(--primary-dark);
+.mobile-source-btn:hover,
+.mobile-source-btn.active {
+  color: var(--primary-dark);
 }
 
 /* 메인 컨텐츠 컨테이너 */
@@ -632,11 +632,6 @@
   border-color: var(--primary);
 }
 
-/* 모바일 하단 탭바 (기본 숨김, 768px 이하에서 노출) */
-.mobile-bottom-nav {
-  display: none;
-}
-
 /* 태블릿 / 모바일 반응형 */
 @media (max-width: 960px) {
   .step1-grid {
@@ -672,15 +667,21 @@
     display: none;
   }
 
+  .mobile-source-btn {
+    display: inline-flex;
+  }
+
   .bg-symbol-layer {
-    width: 375px;
-    height: 375px;
-    top: 40px;
-    right: -60px;
+    width: 340px;
+    height: 340px;
+    top: 56px;
+    right: -40px;
+    opacity: 0.85;
   }
 
   .main-container {
-    padding: 24px 16px 96px;
+    padding: 20px 16px 88px;
+    max-width: 100%;
   }
 
   .hero-title {
@@ -698,41 +699,13 @@
   }
 
   .card {
-    padding: 24px 20px;
-  }
-
-  .mobile-bottom-nav {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 60px;
-    background: #ffffff;
-    border-top: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    z-index: 900;
-  }
-
-  .mobile-tab-btn {
-    background: transparent;
-    border: none;
-    padding: 8px 16px;
-    color: var(--text-muted);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-
-  .mobile-tab-btn.active {
-    color: var(--text-main);
+    padding: 24px 16px;
+    width: 100%;
   }
 
   .chatbot-fab {
     right: 16px;
-    bottom: 76px;
+    bottom: 20px;
     width: 52px;
     height: 52px;
     padding: 0;
@@ -742,7 +715,7 @@
   .chat-modal {
     left: 12px;
     right: 12px;
-    bottom: 76px;
+    bottom: 84px;
     width: auto;
     max-width: none;
     height: 68vh;
@@ -1521,6 +1494,8 @@
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
+  border: none;
+  cursor: pointer;
   white-space: nowrap;
 }
 
@@ -1792,20 +1767,11 @@
   .chat-modal-v2 {
     left: 12px;
     right: 12px;
-    bottom: 76px;
+    bottom: 84px;
     width: auto;
     max-width: none;
     height: 70vh;
   }
-}
-
-.bg-symbol-layer {
-  opacity: 0.85;
-}
-
-.bg-blur-overlay {
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
 }
 
 /* Flexbox/Grid 내부 요소가 화면 밖으로 넘치지 않도록 min-width: 0 적용 */
@@ -1830,24 +1796,6 @@
 }
 
 @media (max-width: 768px) {
-  .bg-symbol-layer {
-    width: 340px;
-    height: 340px;
-    top: 56px;
-    right: -40px;
-    opacity: 0.85;
-  }
-
-  .main-container {
-    padding: 20px 16px 96px;
-    max-width: 100%;
-  }
-
-  .card {
-    padding: 24px 16px;
-    width: 100%;
-  }
-
   /* 모바일(M1~M3): 현재 단계만 텍스트 표시, 비활성 단계는 번호(01/02/03)만 표시 */
   .step-nav {
     gap: 8px;

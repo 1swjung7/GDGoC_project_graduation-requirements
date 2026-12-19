@@ -14,37 +14,11 @@ import checklistImg from './assets/checklist.png';
 import diplomaImg from './assets/diploma.png';
 import accentsImg from './assets/accents.png';
 
-const LOGIN_STORAGE_KEY = 'grandly_is_logged_in';
-const ACADEMIC_STORAGE_KEY = 'grandly_saved_academic_info';
-
-function loadSavedAcademicInfo() {
-  try {
-    const isLoggedIn = localStorage.getItem(LOGIN_STORAGE_KEY) === 'true';
-    if (!isLoggedIn) return null;
-    const raw = localStorage.getItem(ACADEMIC_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
 export default function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(() => {
-    try {
-      return localStorage.getItem(LOGIN_STORAGE_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
-
-  const [savedInfo] = useState(() => loadSavedAcademicInfo());
-
   const [currentStep, setCurrentStep] = useState(1);
-  const [requirementsData, setRequirementsData] = useState(
-    () => savedInfo?.requirements || null
-  );
-  const [trackItems, setTrackItems] = useState(() => savedInfo?.trackItems || []);
-  const [condition, setCondition] = useState(() => savedInfo?.condition || null);
+  const [requirementsData, setRequirementsData] = useState(null);
+  const [trackItems, setTrackItems] = useState([]);
+  const [condition, setCondition] = useState(null);
   const [checkResult, setCheckResult] = useState(null);
   const [codeMap, setCodeMap] = useState([]);
   const [errorMessage, setErrorMessage] = useState('');
@@ -76,25 +50,12 @@ export default function App() {
     };
   }, []);
 
-  const saveAcademicToStorage = (info) => {
-    try {
-      localStorage.setItem(ACADEMIC_STORAGE_KEY, JSON.stringify(info));
-    } catch {
-      // ignore storage error
-    }
-  };
-
   const handleRequirementsLoaded = ({ requirements, trackItems, condition }) => {
     setRequirementsData(requirements);
     setTrackItems(trackItems);
     setCondition(condition);
     setCheckResult(null);
     setErrorMessage('');
-
-    if (isLoggedIn) {
-      saveAcademicToStorage({ requirements, trackItems, condition });
-    }
-
     setCurrentStep(2);
   };
 
@@ -108,54 +69,12 @@ export default function App() {
     setErrorMessage(msg);
   }, []);
 
-  // 로그인 / 로그아웃 전환
-  const handleToggleLogin = () => {
-    if (isLoggedIn) {
-      setIsLoggedIn(false);
-      setRequirementsData(null);
-      setTrackItems([]);
-      setCondition(null);
-      setCheckResult(null);
-      setCurrentStep(1);
-      try {
-        localStorage.removeItem(LOGIN_STORAGE_KEY);
-        localStorage.removeItem(ACADEMIC_STORAGE_KEY);
-      } catch {
-        // ignore storage error
-      }
-    } else {
-      setIsLoggedIn(true);
-      try {
-        localStorage.setItem(LOGIN_STORAGE_KEY, 'true');
-        if (requirementsData && condition) {
-          saveAcademicToStorage({
-            requirements: requirementsData,
-            trackItems,
-            condition,
-          });
-        }
-      } catch {
-        // ignore storage error
-      }
-    }
-  };
-
-  // 홈(졸업요건 진단) 버튼 클릭: 로그인 + 저장된 학적 정보 있으면 2단계, 아니면 1단계
-  const handleHomeClick = () => {
-    if (isLoggedIn && requirementsData) {
-      setCurrentStep(2);
+  const handleDiagnosisClick = () => {
+    if (currentStep === 4 && requirementsData) {
+      setCurrentStep(checkResult ? 3 : 2);
     } else {
       setCurrentStep(1);
     }
-  };
-
-  // 내 정보(사람 아이콘) 클릭: 비로그인이면 안내, 로그인이면 1단계(학적 정보 확인/수정)
-  const handleMyInfoClick = () => {
-    if (!isLoggedIn) {
-      alert('로그인 후 이용할 수 있습니다.');
-      return;
-    }
-    setCurrentStep(1);
   };
 
   const renderStepIndicator = () => (
@@ -219,20 +138,11 @@ export default function App() {
             <button
               type="button"
               className={`nav-link-btn ${
-                isLoggedIn && currentStep === 1 ? 'active' : ''
-              }`}
-              onClick={handleMyInfoClick}
-            >
-              내 정보
-            </button>
-            <button
-              type="button"
-              className={`nav-link-btn ${
-                currentStep === 2 || currentStep === 3 || (!isLoggedIn && currentStep === 1)
+                currentStep === 1 || currentStep === 2 || currentStep === 3
                   ? 'active'
                   : ''
               }`}
-              onClick={handleHomeClick}
+              onClick={handleDiagnosisClick}
             >
               졸업요건 진단
             </button>
@@ -257,12 +167,28 @@ export default function App() {
               </span>
             </div>
           )}
+
+          {/* 모바일 전용 우측 상단 자료 모아보기(보라색 폴더 아이콘) 버튼 */}
           <button
             type="button"
-            className="login-btn"
-            onClick={handleToggleLogin}
+            className={`mobile-source-btn ${currentStep === 4 ? 'active' : ''}`}
+            onClick={() => setCurrentStep(4)}
+            aria-label="자료 모아보기"
+            title="자료 모아보기"
           >
-            {isLoggedIn ? '로그아웃' : '로그인'}
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+            </svg>
           </button>
         </div>
       </header>
@@ -358,45 +284,6 @@ export default function App() {
           </div>
         )}
       </main>
-
-      {/* 모바일 하단 탭바 */}
-      <nav className="mobile-bottom-nav" aria-label="모바일 메뉴">
-        <button
-          type="button"
-          className={`mobile-tab-btn ${currentStep === 4 ? 'active' : ''}`}
-          onClick={() => setCurrentStep(4)}
-          aria-label="자료 모아보기"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          className={`mobile-tab-btn ${
-            currentStep === 1 || currentStep === 2 || currentStep === 3 ? 'active' : ''
-          }`}
-          onClick={handleHomeClick}
-          aria-label="졸업요건 진단"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 3l9 8h-3v9h-5v-6H11v6H6v-9H3l9-8z" />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          className={`mobile-tab-btn ${isLoggedIn && currentStep === 1 ? 'active' : ''}`}
-          onClick={handleMyInfoClick}
-          aria-label="내 정보"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
-          </svg>
-        </button>
-      </nav>
 
       <ChatbotModal condition={condition} />
     </div>
