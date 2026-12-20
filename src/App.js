@@ -168,27 +168,13 @@ export default function App() {
             </div>
           )}
 
-          {/* 모바일 전용 우측 상단 자료 모아보기(보라색 폴더 아이콘) 버튼 */}
+          {/* 모바일 전용 우측 상단 버튼 (진단 화면: 자료 모아보기 / 자료 모아보기 화면: 처음으로) */}
           <button
             type="button"
-            className={`mobile-source-btn ${currentStep === 4 ? 'active' : ''}`}
-            onClick={() => setCurrentStep(4)}
-            aria-label="자료 모아보기"
-            title="자료 모아보기"
+            className="mobile-action-btn"
+            onClick={() => setCurrentStep(currentStep === 4 ? 1 : 4)}
           >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
-            </svg>
+            {currentStep === 4 ? '처음으로' : '자료 모아보기'}
           </button>
         </div>
       </header>

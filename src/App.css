@@ -154,22 +154,9 @@
   font-weight: 700;
 }
 
-/* 모바일 전용 우측 상단 자료 모아보기(보라색 폴더 아이콘) 버튼 */
-.mobile-source-btn {
+/* 모바일 전용 우측 상단 버튼 (데스크톱에서는 숨김) */
+.mobile-action-btn {
   display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 6px;
-  border: none;
-  background: transparent;
-  color: var(--primary);
-  cursor: pointer;
-  transition: color 0.15s ease, transform 0.1s ease;
-}
-
-.mobile-source-btn:hover,
-.mobile-source-btn.active {
-  color: var(--primary-dark);
 }
 
 /* 메인 컨텐츠 컨테이너 */
@@ -667,8 +654,28 @@
     display: none;
   }
 
-  .mobile-source-btn {
+  .mobile-action-btn {
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 8px 16px;
+    background: var(--primary);
+    color: #ffffff;
+    border: none;
+    border-radius: 35px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  @media (hover: hover) {
+    .mobile-action-btn:hover {
+      background: var(--primary-dark);
+    }
   }
 
   .bg-symbol-layer {
